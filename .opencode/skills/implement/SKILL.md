@@ -24,7 +24,10 @@ Implementá el caso de uso indicado en `$ARGUMENTS` en un solo módulo Maven.
 La pantalla es HTML generado por JTE (`gg.jte`, `jte-spring-boot-starter-3`).
 No hay frontend Angular ni API separada.
 
-Antes de escribir código, leé el código que ya existe y seguí sus paquetes.
+Antes de escribir código, leé el código que ya existe. Los paquetes son los de
+ADR-005 (ver «Backend»): si las clases del caso indicado están en otro paquete,
+movelas sin cambiar su comportamiento y actualizá los imports y las líneas
+`@param` que las nombran. Mové solo las de ese caso.
 No abras un layout hexagonal de varios módulos.
 
 No crees tests. Para eso está el skill `spring-boot-test`.
@@ -116,7 +119,18 @@ El id de la regla va con el del caso. Si el caso cita una regla de otro, se cons
 
 ## Backend
 
-Un paquete por caso de uso, dentro del paquete raíz del proyecto.
+Un paquete por capa dentro del paquete raíz del proyecto, sin subpaquetes por
+caso de uso (ADR-005). La clase de aplicación permanece en el paquete raíz.
+
+| Paquete | Contenido | Usa |
+|---------|-----------|-----|
+| `controlador` | los `@Controller` | `servicio`, `dto` |
+| `servicio` | los `@Service` | `modelo`, `repositorio`, `dto` |
+| `modelo` | entidades JPA, enum de estado y excepciones del dominio | ninguna capa |
+| `repositorio` | las interfaces `JpaRepository` | `modelo` |
+| `dto` | los records entre capas y hacia las plantillas | ninguna capa |
+
+Ningún paquete usa `controlador`. `modelo` no depende de Spring MVC ni de JTE.
 
 1. `@Entity` alineada con la tabla de Flyway. Campos en `camelCase`. Hibernate
    traduce a `snake_case`. Constructores y accessors explícitos. Sin Lombok.

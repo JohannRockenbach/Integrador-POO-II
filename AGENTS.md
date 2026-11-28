@@ -41,7 +41,13 @@ Esta convención reemplaza, en este proyecto, el hard gate en inglés del skill 
 
 ## Convenciones del código
 
-- Un paquete por caso de uso bajo `edu.unam.talleres` (p. ej. `inicio`).
+- Un paquete por capa bajo `edu.unam.talleres`, sin subpaquetes por caso de uso (ADR-005):
+  - `controlador`: los `@Controller`. Usa `servicio` y `dto`.
+  - `servicio`: los `@Service`. Usa `modelo`, `repositorio` y `dto`.
+  - `modelo`: entidades JPA, enum de estado y excepciones del dominio. No usa otra capa ni depende de Spring MVC o JTE.
+  - `repositorio`: las interfaces `JpaRepository`. Usa `modelo`.
+  - `dto`: los records que viajan entre capas y hacia las plantillas. No usa otra capa.
+- `TalleresApplication` permanece en `edu.unam.talleres`. Ningún paquete usa `controlador`.
 - Entidades JPA alineadas con Flyway (`snake_case`, secuencias, `allocationSize=1`); `ddl-auto=validate`; sin Lombok; reglas marcadas `// UC-XXX BR-YYY` en entidad o servicio, nunca en controlador ni plantilla.
 - Migraciones en `src/main/resources/db/migration` (`VNNN__descripcion_snake.sql`), una tabla por archivo; nunca editar una migración aplicada.
 - Esquema verificado contra H2 2.x: defaults de secuencia con `NEXT VALUE FOR`.
