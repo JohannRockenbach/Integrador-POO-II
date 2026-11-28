@@ -2,7 +2,7 @@ package edu.unam.talleres.consultar;
 
 import java.util.List;
 
-import edu.unam.talleres.inscribir.TallerOpcion;
+import edu.unam.talleres.dto.TallerOpcion;
 
 public record ConsultaFormulario(List<TallerOpcion> talleres, String tallerId, String tallerNombre,
         List<InscriptoOpcion> inscriptos, boolean consultado) {

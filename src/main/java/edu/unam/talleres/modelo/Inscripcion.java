@@ -1,4 +1,4 @@
-package edu.unam.talleres.inscribir;
+package edu.unam.talleres.modelo;
 
 import edu.unam.talleres.alta.Taller;
 import jakarta.persistence.Column;

@@ -1,6 +1,6 @@
 package edu.unam.talleres.cancelar;
 
-import edu.unam.talleres.inscribir.InscripcionException;
+import edu.unam.talleres.modelo.InscripcionException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
