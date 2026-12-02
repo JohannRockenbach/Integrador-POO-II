@@ -1,8 +1,9 @@
-package edu.unam.talleres.cancelar;
+package edu.unam.talleres.servicio;
 
 import java.util.List;
 
 import edu.unam.talleres.alta.TallerRepository;
+import edu.unam.talleres.dto.InscripcionOpcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.InscripcionException;
 import edu.unam.talleres.repositorio.InscripcionRepository;
