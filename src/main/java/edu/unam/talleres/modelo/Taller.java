@@ -1,9 +1,7 @@
-package edu.unam.talleres.alta;
+package edu.unam.talleres.modelo;
 
 import java.time.LocalDate;
 
-import edu.unam.talleres.modelo.Inscripcion;
-import edu.unam.talleres.modelo.InscripcionException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
