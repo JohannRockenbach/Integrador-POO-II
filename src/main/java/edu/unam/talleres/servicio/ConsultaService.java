@@ -1,11 +1,12 @@
-package edu.unam.talleres.consultar;
+package edu.unam.talleres.servicio;
 
 import java.util.List;
 
+import edu.unam.talleres.dto.InscriptoOpcion;
+import edu.unam.talleres.dto.TallerOpcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.repositorio.InscripcionRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
-import edu.unam.talleres.dto.TallerOpcion;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

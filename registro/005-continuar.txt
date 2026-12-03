@@ -1,0 +1,47 @@
+Comando: continuar 18ec08b1-cd2e-42ac-bbb9-3611112666fa: Autorizado el movimiento, pero sin encadenar comandos: mové cada archivo con un mv simple por comando (sin git mv, sin sed -i, sin &&), editá package e imports con la herramienta Edit, borrá el paquete vacío con rmdir y compilá con ./mvnw -q test-compile (no mvn). Hacé también el paquete inicio: InicioController va a controlador, según ADR-005. Seguí.
+Modelo: sonnet
+Inicio: 2026-12-03 09:21:26
+Fin: 2026-12-03 09:22:00  código de salida: 0
+
+[Bash] mv /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar/ConsultaController.java /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/ConsultaController.java
+[Bash] mv /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar/ConsultaService.java /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/ConsultaService.java
+[Bash] mv /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar/ConsultaFormulario.java /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/dto/ConsultaFormulario.java
+[Bash] mv /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar/InscriptoOpcion.java /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/dto/InscriptoOpcion.java
+[Bash] mv /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/inicio/InicioController.java /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/InicioController.java
+Ahora los `package` e imports con Edit.
+
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/ConsultaController.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/ConsultaService.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/dto/ConsultaFormulario.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/dto/InscriptoOpcion.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/jte/consultar/inscriptos.jte
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/InicioController.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/InicioController.java
+[Bash] rmdir /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar
+[Bash] rmdir /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/inicio
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II
+[Bash] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/mvnw -q -f /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/pom.xml test-compile
+[Bash] ./mvnw -q test-compile
+Los movimientos y ediciones quedaron hechos, pero no pude compilar: `./mvnw -q test-compile` pide aprobación en esta sesión y la rechazaron. Lo probé con la ruta absoluta y desde el directorio del proyecto, y pasó lo mismo.
+
+**Hecho**
+- **Archivos movidos con `mv` simple:**
+  - `ConsultaController` e `InicioController` a `controlador`.
+  - `ConsultaService` a `servicio`.
+  - `ConsultaFormulario` e `InscriptoOpcion` a `dto`.
+- **Ediciones con Edit:**
+  - Se actualizaron `package` e imports de las cinco clases.
+  - La línea `@param` de `consultar/inscriptos.jte` ahora apunta a `edu.unam.talleres.dto.ConsultaFormulario`.
+- **`rmdir`:** los paquetes `consultar` e `inicio` ya no existen.
+
+**Sin verificar**
+- **Compilación:** `./mvnw -q test-compile` no corrió, así que no sé si compila.
+- **Plantilla JTE:** `inicio/principal.jte` no declara `@param` con el paquete viejo, según el mapa de archivos que vi. No leí su contenido.
+
+Corré `./mvnw -q test-compile` vos, o aprobame ese comando y lo ejecuto yo.
+
+Preguntas abiertas de la especificación: ninguna.
+
+Siguiente: `/spring-boot-test UC-004`
+
+Sesión: 18ec08b1-cd2e-42ac-bbb9-3611112666fa
