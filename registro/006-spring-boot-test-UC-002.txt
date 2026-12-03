@@ -1,0 +1,54 @@
+Comando: /spring-boot-test UC-002
+Modelo: sonnet
+Inicio: 2026-12-03 09:47:22
+Fin: 2026-12-03 09:48:37  código de salida: 0
+
+Voy a leer la especificación y el estado actual del proyecto.
+
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II; cat docs/use_cases/UC-002-*.md; echo ----; find src -type f | grep -v '/static/' | sort; ls docs/adr docs/**/adr 2>/dev/null
+[Bash] ls /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/
+[Bash] find /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src -type f -not -path '*/static/*'
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-inscribir-un-participante.md
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/InscripcionController.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionService.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/modelo/Taller.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/modelo/Inscripcion.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/jte/inscribir/formulario.jte
+[Bash] grep -rn "UseCase\|@interface" src pom.xml | head; ls src/test 2>&1 | head; ls docs/adr docs/*/adr 2>&1 | head -20; grep -n -A3 "<parent>" pom.xml | head -8; grep -n "artifactId" pom.xml | head -30; cat src/main/resources/application.properties src/main/java/edu/unam/talleres/repositorio/TallerRepository.java
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/adr && grep -n -i "usecase\|prueba\|test\|anotaci" *.md | head -20; head -30 ADR-005.md; grep -n "spring-boot-starter-test\|mockito" ../../pom.xml
+[Bash] grep -n -i "usecase\|prueba\|anotaci" /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/adr/ADR-005.md
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/pom.xml
+Estoy escribiendo la anotación `@UseCase` (no existe todavía) y la clase de prueba de UC-002. El Status es `Approved`, así que se puede probar.
+
+[Write] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/UseCase.java
+[Write] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+[Bash] ./mvnw -q test -Dtest=UC002InscribirUnParticipanteTest 2>&1 | tail -40
+[Bash] ./mvnw -q test -Dtest=UC002InscribirUnParticipanteTest
+Escribí la prueba de UC-002, pero no pude ejecutarla: el permiso para correr `./mvnw` fue denegado. Hay que correrla a mano.
+
+**Archivos nuevos**
+- `src/main/java/edu/unam/talleres/UseCase.java`: la anotación `@UseCase` con `id`, `scenario` y `businessRules`. No existía en el proyecto.
+- `src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java`: usa `@SpringBootTest` con MockMvc, sobre H2 en memoria. El `@BeforeEach` borra primero las inscripciones y después los talleres.
+
+La especificación está `Approved`, así que se puede probar. No toqué `**Status:**`.
+
+**Cobertura (9 tests)**
+- **Flujo principal:** inscribe como vigente con redirect y mensaje "Participante inscripto." (BR-001, BR-004). Otro test comprueba que el taller pierde un lugar y que, con el cupo cubierto, la siguiente inscripción ya no entra (BR-002).
+- **A1:** tres tests, uno por cada dato faltante (nombre, documento y taller). Cada uno verifica el mensaje, que los datos ingresados se conservan y que no se persiste nada.
+- **A2:** cupo completo, mensaje "El taller ya no tiene lugar." y la inscripción existente queda intacta.
+- **A3:** documento duplicado, mensaje "La persona ya está inscripta en el taller." y no se crea otra inscripción.
+- **A4:** un `@MockitoSpyBean` sobre `InscripcionService` fuerza el `ObjectOptimisticLockingFailureException`. Se verifica el mensaje "El taller cambió y la inscripción no quedó hecha." y que no se crea nada.
+- **A5:** abrir el formulario dos veces sin confirmar no persiste nada y deja el formulario vacío, sin alertas.
+
+**Para ejecutarla**
+Corré `./mvnw test -Dtest=UC002InscribirUnParticipanteTest`.
+
+Tengo dos cosas sin verificar. Los imports de Spring Boot 4.1 (`org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc` y `MockitoSpyBean`) los escribí de memoria. Si el compilador los rechaza, avisame y los ajusto.
+
+Para A4 simulé la excepción con un spy, no un cambio concurrente real. Es la forma más estable de disparar esa rama con MockMvc.
+
+Siguiente: `/coverage-check UC-002`
+
+Sesión: 46768466-ad98-4d3d-9ac5-f507ea78e26c
