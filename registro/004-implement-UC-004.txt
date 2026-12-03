@@ -1,0 +1,62 @@
+Comando: /implement UC-004
+Modelo: sonnet
+Inicio: 2026-12-03 09:20:09
+Fin: 2026-12-03 09:20:53  código de salida: 0
+
+Voy a leer el caso de uso, el modelo de entidades y el código existente.
+
+[Bash] cat docs/use_cases/UC-004*.md && ls docs docs/adr docs/**/adr 2>/dev/null; find src -type f | grep -v '/target/' | sort; git status --short; cat registro/004* | head -30
+The use case is already implemented in a `consultar` package (not ADR-005 layout). Let me read it and the related files.
+
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main && for f in java/edu/unam/talleres/consultar/*.java java/edu/unam/talleres/controlador/CancelacionController.java java/edu/unam/talleres/repositorio/InscripcionRepository.java java/edu/unam/talleres/dto/InscripcionOpcion.java jte/consultar/inscriptos.jte java/edu/unam/talleres/inicio/InicioController.java; do echo "=== $f"; cat $f; done; grep -rn "consultar" --include=*.java --include=*.jte . | grep -v "^./java/edu/unam/talleres/consultar"; cat ../../docs/adr/ADR-005.md | head -40; grep -n "Inscripci\|inscript\|Vigente" ../../docs/glossary.md | head
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main; cat java/edu/unam/talleres/consultar/*.java java/edu/unam/talleres/controlador/CancelacionController.java java/edu/unam/talleres/repositorio/InscripcionRepository.java java/edu/unam/talleres/dto/InscripcionOpcion.java jte/consultar/inscriptos.jte java/edu/unam/talleres/inicio/InicioController.java
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II; grep -rn "consultar" src --include=*.java --include=*.jte --include=*.properties | grep -v "src/main/java/edu/unam/talleres/consultar"; sed -n 1,40p docs/adr/ADR-005.md; cat src/main/java/edu/unam/talleres/servicio/CancelacionService.java
+Uso Read con rutas absolutas.
+
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar/ConsultaController.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar/ConsultaService.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar/ConsultaFormulario.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/consultar/InscriptoOpcion.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/jte/consultar/inscriptos.jte
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/CancelacionController.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/dto/TallerOpcion.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/adr/ADR-005.md
+El comportamiento ya está implementado y coincide con UC-004. Lo que falta es ADR-005: mover las clases de `consultar` a sus capas. Reviso los otros ADR antes de mover.
+
+[Bash] grep -h -A12 "^## Decisión" docs/adr/ADR-001.md docs/adr/ADR-002.md docs/adr/ADR-003.md docs/adr/ADR-004.md | cut -c1-300
+[Bash] B=src/main/java/edu/unam/talleres && git mv $B/consultar/ConsultaController.java $B/controlador/ && git mv $B/consultar/ConsultaService.java $B/servicio/ && git mv $B/consultar/ConsultaFormulario.java $B/dto/ && git mv $B/consultar/InscriptoOpcion.java $B/dto/ \
+&& sed -i 's/^package edu.unam.talleres.consultar;/package edu.unam.talleres.controlador;/; s/^import edu.unam.talleres.consultar.ConsultaService.ConsultaResultado;/import edu.unam.talleres.dto.ConsultaFormulario;\nimport edu.unam.talleres.servicio.ConsultaService;\nimport edu.unam.talleres.servicio.ConsultaService.ConsultaResultado;/' $B/controlador/ConsultaController.java \
+&& sed -i 's/^package edu.unam.talleres.consultar;/package edu.unam.talleres.servicio;/; s/^import edu.unam.talleres.dto.TallerOpcion;/import edu.unam.talleres.dto.InscriptoOpcion;\nimport edu.unam.talleres.dto.TallerOpcion;/' $B/servicio/ConsultaService.java \
+&& sed -i 's/^package edu.unam.talleres.consultar;/package edu.unam.talleres.dto;/; /^import edu.unam.talleres.dto.TallerOpcion;/,+1d' $B/dto/ConsultaFormulario.java \
+&& sed -i 's/^package edu.unam.talleres.consultar;/package edu.unam.talleres.dto;/' $B/dto/InscriptoOpcion.java \
+&& sed -i 's/edu.unam.talleres.consultar.ConsultaFormulario/edu.unam.talleres.dto.ConsultaFormulario/' src/main/jte/consultar/inscriptos.jte \
+&& rmdir $B/consultar; cat $B/dto/ConsultaFormulario.java; mvn -q test-compile 2>&1 | tail -15; git status --short
+Lo hago paso a paso.
+
+[Bash] git mv src/main/java/edu/unam/talleres/consultar/ConsultaController.java src/main/java/edu/unam/talleres/controlador/ && git mv src/main/java/edu/unam/talleres/consultar/ConsultaService.java src/main/java/edu/unam/talleres/servicio/ && git mv src/main/java/edu/unam/talleres/consultar/ConsultaFormulario.java src/main/java/edu/unam/talleres/dto/ && git mv src/main/java/edu/unam/talleres/consultar/InscriptoOpcion.java src/main/java/edu/unam/talleres/dto/ && ls src/main/java/edu/unam/talleres
+[Bash] git -C /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II mv src/main/java/edu/unam/talleres/consultar/ConsultaController.java src/main/java/edu/unam/talleres/controlador/ConsultaController.java
+Me bloquearon los movimientos de archivos con `git mv` (requieren aprobación y esta sesión no es interactiva), así que no pude aplicar la reorganización de ADR-005.
+
+**Estado de UC-004** (`Approved`):
+- **Comportamiento:** ya está implementado y coincide con la especificación. Cubre el flujo principal, A1 (mensaje de taller sin inscriptos vigentes), A2 (sin acción) y BR-001/BR-002 con sus marcas `UC-004` en `ConsultaService`. También cumple ADR-002 (`readOnly`) y ADR-004 (`activo = "consultar"`).
+- **Pendiente:** las clases siguen en el paquete `consultar`, que ADR-005 prohíbe. No hice ningún cambio y compilar no cambia nada.
+
+**Movimientos que faltan** (sin cambiar comportamiento):
+
+| Clase | Destino |
+|---|---|
+| `ConsultaController` | `controlador` |
+| `ConsultaService` | `servicio` |
+| `ConsultaFormulario` | `dto` |
+| `InscriptoOpcion` | `dto` |
+
+Después hay que ajustar paquete e imports en esas cuatro clases y la línea `@param` de `src/main/jte/consultar/inscriptos.jte` (queda `edu.unam.talleres.dto.ConsultaFormulario`). Luego se borra el paquete `consultar` vacío y se corre `mvn -q test-compile`.
+
+Una de dos: me autorizás `git mv` y `sed -i` sobre `src/` y lo termino, o hacés los movimientos vos y yo ajusto imports y plantilla. ¿Cuál preferís?
+
+Preguntas abiertas de la especificación: ninguna.
+
+Siguiente: `/spring-boot-test UC-004`
+
+Sesión: 18ec08b1-cd2e-42ac-bbb9-3611112666fa
