@@ -48,6 +48,12 @@ Esta convención reemplaza, en este proyecto, el hard gate en inglés del skill 
   - `repositorio`: las interfaces `JpaRepository`. Usa `modelo`.
   - `dto`: los records que viajan entre capas y hacia las plantillas. No usa otra capa.
 - `TalleresApplication` permanece en `edu.unam.talleres`. Ningún paquete usa `controlador`.
+
+## Pruebas
+
+- `./mvnw verify` ejecuta las `*Test` con surefire y las `*IT` (Playwright) con `maven-failsafe-plugin`. Tiene que pasar con todas las clases juntas, no solo de a una.
+- Todas las clases de prueba que usan la base comparten la misma H2 en memoria. Cada clase limpia los datos antes de empezar, en un `@BeforeEach` (o `@BeforeAll` si el contexto no se reutiliza): primero `inscripcionRepository.deleteAll()` y después `tallerRepository.deleteAll()`. Al revés falla la clave foránea.
+- Ninguna prueba depende de lo que dejaron las otras: crea los talleres e inscripciones que necesita.
 - Entidades JPA alineadas con Flyway (`snake_case`, secuencias, `allocationSize=1`); `ddl-auto=validate`; sin Lombok; reglas marcadas `// UC-XXX BR-YYY` en entidad o servicio, nunca en controlador ni plantilla.
 - Migraciones en `src/main/resources/db/migration` (`VNNN__descripcion_snake.sql`), una tabla por archivo; nunca editar una migración aplicada.
 - Esquema verificado contra H2 2.x: defaults de secuencia con `NEXT VALUE FOR`.
