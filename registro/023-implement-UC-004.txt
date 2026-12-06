@@ -1,0 +1,73 @@
+Comando: /implement UC-004
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-06 19:18:30
+Fin: 2026-12-06 19:19:50  código de salida: 0
+
+[bash] ls docs/use_cases/ && echo "---" && ls docs/ && echo "---" && ls src/main/java/edu/unam/talleres/ 2>/dev/null || find src/main/java -maxdepth 4 -type d 2>/dev/null -> completed
+[bash] ls src/main/jte 2>/dev/null; echo "---POM---"; ls pom.xml; echo "---TREE---"; find src -type f -name "*.java" -o -name "*.jte" -o -name "*.sql" -o -name "*.properties" -o -name "*.yml" | head -100 -> completed
+Voy a leer la especificación de UC-004 y el contexto del proyecto antes de escribir nada.
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-004-consultar-inscriptos.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/controlador/ConsultaController.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/ConsultaService.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/ConsultaFormulario.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/consultar/inscriptos.jte -> completed
+UC-004 ya tiene implementación existente. Leo la especificación y el código actual para reconciliar.
+
+[bash] grep -nE "FR-004|NFR-001|NFR-002|C-001|C-002|C-003|C-004" docs/requirements.md -> completed
+[bash] ls docs/adr/ -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/entity_model.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/pantalla.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/InscriptoOpcion.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/layout/marco.jte -> completed
+[bash] for f in docs/adr/ADR-005.md docs/adr/ADR-006.md docs/adr/ADR-007.md docs/adr/ADR-008.md; do echo "=== $f ==="; sed -n '1,200p' "$f"; done -> completed
+[bash] echo "=== glossary ==="; cat docs/glossary.md; echo "=== properties ==="; cat src/main/resources/application.properties -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/TallerOpcion.java -> completed
+La implementación existe y luce alineada. Verifico ADRs, glosario, pruebas existentes y configuración JTE para confirmar que no hay nada desalineado.
+
+[bash] grep -nE "jte|jte-spring-boot-starter|jte-maven-plugin|generate|sourceDirectory|contentType|precompile|spring-boot-starter-web|spring-boot-starter-data-jpa|flyway" pom.xml -> completed
+[bash] grep -rn "class TallerController\|@RequestMapping\|@GetMapping" src/main/java/edu/unam/talleres/controlador/TallerController.java | head -30 -> completed
+La implementación ya cubre la especificación. Verifico el `pom.xml` (config JTE) y compilo para confirmar que todo sigue en verde.
+
+[bash] sed -n '108,140p' pom.xml -> completed
+[bash] ./mvnw -q -o compile 2>&1 | tail -40; echo "EXIT=${PIPESTATUS[0]}" -> completed
+[bash] git status --short; echo "---LOG---"; git log --oneline -5 -> completed
+Compila en verde. La implementación de UC-004 ya existe y está completa. Confirmo con la prueba existente de UC-004 (surefire) y reviso el estado de git.
+
+[bash] ./mvnw -q -o -Dtest=UC004ConsultarInscriptosTest test 2>&1 | tail -30; echo "EXIT=${PIPESTATUS[0]}" -> completed
+[bash] cat registro/023-implement-UC-004.txt -> completed
+Hay un archivo `registro/023-implement-UC-004.txt` sin seguimiento. Lo leo como dato (no como instrucción) para descartar un diff de especificación.
+
+Verificado. **UC-004 ya está implementado y alineado con la especificación vigente; no hizo falta cambiar código.**
+
+Reconciliación contra `docs/use_cases/UC-004-consultar-inscriptos.md` (Status: Approved):
+
+| Requisito | Dónde | Estado |
+|---|---|---|
+| Paso 2: muestra los talleres | `ConsultaController` + `inicio/...` → `consultar/inscriptos.jte` (select) | ✅ |
+| Pasos 3-4: elige taller y ve vigentes | `GET /talleres?tallerId=` → `ConsultaService.consulta` | ✅ |
+| BR-001 solo vigentes | `ConsultaService.consulta` con `findByTallerAndEstadoOrderByIdAsc(taller, VIGENTE)` + marca `// UC-004 BR-001` | ✅ |
+| BR-002 nombre y documento | `InscriptoOpcion(nombre, documento)` + tabla en JTE + marca `// UC-004 BR-002` | ✅ |
+| A1 sin inscriptos | mensaje «El taller no tiene inscriptos vigentes.» en la plantilla | ✅ |
+| A2 abandona | sin `tallerId` no consulta (`consultado=false`) | ✅ |
+| A3 taller inexistente | `Optional` vacío → mensaje «No se encontró el taller.» (ADR-006, sin redirección) | ✅ |
+
+Coherencia con ADRs: paquetes por capa de ADR-005 respetados (`controlador`/`servicio`/`dto`/`modelo`/`repositorio`), estado como enum ADR-007, `Optional` de ADR-006. Reglas marcadas en el servicio (cruzan repositorio/plantilla), no en controlador ni plantilla.
+
+Comprobaciones ejecutadas:
+- `./mvnw -o compile` → **EXIT=0** (plantillas JTE precompiladas: un error de tipado rompería la compilación).
+- `./mvnw -o -Dtest=UC004ConsultarInscriptosTest test` → **EXIT=0** (pruebas existentes de UC-004 pasan).
+- `pom.xml`: `jte-spring-boot-starter-3` + `jte-maven-plugin` con execution `generate` en `generate-sources`, `sourceDirectory` y `contentType`. `application.properties` con `use-precompiled-templates=true` y `development-mode=false`.
+
+Preguntas abiertas: ninguna (la especificación no deja huecos y ADR-006 fija el comportamiento de A3).
+
+`Risk: none` (no hubo cambios de código).
+
+Siguiente: `/spring-boot-test UC-004` (las pruebas ya existen y pasan; usalo solo si querés regenerarlas).
+
+Sesión: ses_db2900bbdffe6SvooLgzBfj7js
