@@ -1,0 +1,46 @@
+Comando: /spring-boot-test UC-003
+Modelo: sonnet
+Inicio: 2026-12-06 11:38:33
+Fin: 2026-12-06 11:40:02  cÃ³digo de salida: 0
+
+[Skill] 
+[Glob] docs/**/*.md
+[Glob] src/**/*.java
+[Bash] cat registro/010-spring-boot-test-UC-003.txt | head -50; ls registro
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-003-cancelar-una-inscripcion.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\CancelacionController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\CancelacionService.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Glob] src/main/jte/cancelar/*
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\repositorio\InscripcionRepository.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\repositorio\TallerRepository.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\cancelar\formulario.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\UseCase.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\InscripcionService.java
+Estoy escribiendo `UC003CancelarUnaInscripcionTest`. El caso está `Approved`. Lo armo con el mismo estilo que UC-002: MockMvc, H2 y limpieza en `@BeforeEach`.
+
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC003CancelarUnaInscripcionTest.java
+[Bash] ./mvnw -q test -Dtest=UC003CancelarUnaInscripcionTest 2>&1 | tail -40
+[Bash] grep -h "tests=" target/surefire-reports/TEST-edu.unam.talleres.UC003CancelarUnaInscripcionTest.xml | head -2
+Creé `UC003CancelarUnaInscripcionTest` en `src/test/java/edu/unam/talleres/`. Corrí la clase con `./mvnw test` y pasaron los 9 tests. No corrí `./mvnw verify` con todas las clases juntas.
+
+UC-003 está `Approved`, así que seguí sin preguntar. Usa `@SpringBootTest`, `@AutoConfigureMockMvc`, H2 y la misma limpieza en `@BeforeEach` que UC-002. Cada método lleva `@UseCase` y los datos se arman dentro del test.
+
+| Flujo | Qué verifica |
+|---|---|
+| Principal, paso 2 | La pantalla lista las inscripciones vigentes con taller, nombre y documento, y no muestra las canceladas. |
+| Principal, paso 4 (BR-001) | El POST redirige con "Inscripción cancelada." y la inscripción queda cancelada. |
+| BR-002 | La inscripción cancelada no se borra: el conteo no cambia y conserva nombre y documento. |
+| BR-003 | Con cupo 1, una segunda inscripción es rechazada; después de cancelar la primera, la segunda entra. |
+| A1, ya cancelada | Muestra "La inscripción ya no está vigente." y no cambia ningún estado. |
+| A1, id inexistente | Mismo mensaje y mismo resultado. |
+| A1, sin id | Mismo mensaje y mismo resultado. |
+| A1, falla de bloqueo optimista | Mismo mensaje y la inscripción sigue vigente. Fuerzo el fallo con `@MockitoSpyBean` sobre `CancelacionService`, igual que UC-002 A4. |
+| A2 | Abrir el formulario dos veces sin confirmar no cambia ninguna inscripción y no muestra alertas. |
+
+No toqué `**Status:**`.
+
+Siguiente: /coverage-check UC-003
+
+SesiÃ³n: 60a2ebd5-ebda-4110-9c44-da526d4e21c2
