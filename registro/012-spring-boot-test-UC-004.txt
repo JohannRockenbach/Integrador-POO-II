@@ -1,0 +1,43 @@
+Comando: /spring-boot-test UC-004
+Modelo: sonnet
+Inicio: 2026-12-06 11:51:10
+Fin: 2026-12-06 11:52:30  cÃ³digo de salida: 0
+
+[Skill] 
+[Glob] docs/use_cases/UC-004*.md
+[Glob] src/**/*.java
+[Glob] docs/**/adr/*.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-004-consultar-inscriptos.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\ConsultaController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\ConsultaService.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC003CancelarUnaInscripcionTest.java
+[Glob] src/main/jte/consultar/*
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\UseCase.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\dto\ConsultaFormulario.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\consultar\inscriptos.jte
+Leí UC-004, que está `Approved`, junto con el controlador, el servicio y la plantilla de la consulta. Ahora escribo `UC004ConsultarInscriptosTest`, siguiendo el estilo de la prueba de UC-003.
+
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosTest.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw -q test 2>&1 | tail -40
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && for f in target/surefire-reports/*.txt; do sed -n 4p "$f"; done
+[Grep] Tests run:
+Escribí `src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java` con 6 pruebas. Pasan las 6, y `./mvnw test` pasa completo (62 pruebas, sin fallos). No corrí `./mvnw verify`, así que las `*IT` de Playwright no se ejecutaron. UC-004 está `Approved` y no toqué esa línea.
+
+Las pruebas usan `@SpringBootTest` y MockMvc sobre `ConsultaController`, como UC-003. Cada una arma sus propios datos y limpia con `inscripcionRepository.deleteAll()` y luego `tallerRepository.deleteAll()`.
+
+| Prueba | Flujo | Regla de negocio |
+|---|---|---|
+| `alElegirUnTallerMuestraLosInscriptosVigentesConNombreYDocumento` | Principal: pasos 1 a 4 | BR-001, BR-002 |
+| `noMuestraLasInscripcionesCanceladas` | Principal | BR-001 |
+| `tallerSinInscripcionesMuestraElMensajeDeSinInscriptos` | A1: taller sin inscriptos vigentes | BR-001 |
+| `tallerSoloConInscripcionesCanceladasMuestraElMensajeDeSinInscriptos` | A1 | BR-001 |
+| `abandonarNoMuestraResultadosNiCambiaNingunDato` | A2: el bedel abandona la consulta | — |
+| `unTallerInexistenteVuelveALaConsultaSinResultados` | A2 | — |
+
+La última prueba cubre un caso que la especificación no menciona. Si llega un `tallerId` que no existe, el controlador redirige a `/talleres`, y la prueba lo verifica. Si prefieren no probar comportamiento fuera de la especificación, se puede quitar.
+
+Tampoco ejecuté la auditoría.
+
+Siguiente: `/coverage-check UC-004`
+
+SesiÃ³n: 60eaa12f-a349-4ec3-8975-9b36aa49c64f
