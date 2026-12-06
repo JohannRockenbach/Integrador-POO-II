@@ -1,7 +1,6 @@
 package edu.unam.talleres;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -18,7 +17,6 @@ import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
-import edu.unam.talleres.servicio.CancelacionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,11 +37,8 @@ class UC003CancelarUnaInscripcionTest {
     @Autowired
     private TallerRepository tallerRepository;
 
-    @Autowired
-    private InscripcionRepository inscripcionRepository;
-
     @MockitoSpyBean
-    private CancelacionService cancelacionService;
+    private InscripcionRepository inscripcionRepository;
 
     @BeforeEach
     void limpiar() {
@@ -217,8 +212,9 @@ class UC003CancelarUnaInscripcionTest {
     void siOtroMovimientoCambioElTallerMuestraMensajeYNoCancela() throws Exception {
         Taller taller = taller("Cerámica", 5);
         Inscripcion ana = inscripcion(taller, "Ana Pérez", "30111222");
+        // ADR-008: el fallo de versión ocurre en el flush del repositorio; el servicio lo traduce.
         doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller.getId()))
-                .when(cancelacionService).cancelar(any());
+                .when(inscripcionRepository).flush();
 
         MvcResult resultado = mvc.perform(post("/inscripciones/cancelar")
                 .param("inscripcionId", ana.getId().toString()))

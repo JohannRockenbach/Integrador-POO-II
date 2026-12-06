@@ -1,0 +1,57 @@
+Comando: /spring-boot-test UC-003. Regenerá la prueba del flujo A1 (otro movimiento cambió el taller): ADR-008 mueve la traducción de ObjectOptimisticLockingFailureException a ConflictoConcurrenciaException dentro de CancelacionService, así que ya no podés hacer que el servicio lance la excepción de Spring. Simulá el fallo un nivel más abajo, en el repositorio (flush), para que el servicio lo traduzca y el test verifique el mensaje de la pantalla y que la inscripción no se cancela. No toques el resto de las pruebas.
+Modelo: sonnet
+Inicio: 2026-12-06 14:06:41
+Fin: 2026-12-06 14:07:15  código de salida: 0
+
+Voy a leer la especificación y la prueba actual.
+
+[Bash] ls docs/use_cases docs/adr* docs/**/adr 2>/dev/null; find src/test -name '*UC003*'; find src/main -name '*Cancelacion*' -o -name 'ConflictoConcurrencia*'; head -5 docs/use_cases/UC-003*.md | grep -i status
+[Bash] cat docs/use_cases/UC-003*.md docs/adr/ADR-008.md src/main/java/edu/unam/talleres/servicio/CancelacionService.java src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java
+[Bash] grep -n -i -B6 -A25 "optimistic\|SpyBean\|SpringBean" src/test/java/edu/unam/talleres/UC002*Test.java | head -150
+[Bash] python3 - <<'E'
+p='src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java'
+s=open(p,encoding='utf-8').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,a
+    s=s.replace(a,b)
+r("import static org.mockito.ArgumentMatchers.any;\n","")
+r("import edu.unam.talleres.servicio.CancelacionService;\n","")
+r("""    @Autowired
+    private InscripcionRepository inscripcionRepository;
+
+    @MockitoSpyBean
+    private CancelacionService cancelacionService;
+""","""    @MockitoSpyBean
+    private InscripcionRepository inscripcionRepository;
+""")
+r("""        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller.getId()))
+                .when(cancelacionService).cancelar(any());
+""","""        // ADR-008: el fallo de versión ocurre en el flush del repositorio; el servicio lo traduce.
+        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller.getId()))
+                .when(inscripcionRepository).flush();
+""")
+open(p,'w',encoding='utf-8').write(s)
+E
+./mvnw -q test -Dtest=UC003CancelarUnaInscripcionTest 2>&1 | tail -25
+Uso Edit en su lugar.
+
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java
+[Bash] ./mvnw -q test -Dtest=UC003CancelarUnaInscripcionTest 2>&1 | tail -25
+[Bash] ./mvnw -q test -Dtest=UC003CancelarUnaInscripcionTest
+Regeneré la prueba del flujo A1 de UC-003, pero **no pude ejecutarla**: el permiso para correr `./mvnw` fue denegado en esta sesión. El cambio no está verificado.
+
+**Qué cambió** en `UC003CancelarUnaInscripcionTest`, solo en `siOtroMovimientoCambioElTallerMuestraMensajeYNoCancela`:
+- Ya no se espía `CancelacionService`. Se espía `InscripcionRepository` con `@MockitoSpyBean`, igual que en la prueba de UC-002 A4.
+- La falla se simula con `doThrow(new ObjectOptimisticLockingFailureException(...)).when(inscripcionRepository).flush()`. El `flush()` de `CancelacionService.cancelar` lanza la excepción de Spring, el servicio la traduce a `ConflictoConcurrenciaException` y el controlador la muestra.
+- Las aserciones son las mismas: vista `cancelar/formulario`, el mensaje "La inscripción ya no está vigente.", la inscripción sigue vigente y no hay canceladas.
+- Quité los imports que quedaron sin uso (`any` y `CancelacionService`) y el `@Autowired` del repositorio, porque ahora es el spy. El resto de las pruebas no se tocó.
+
+Para verificarla: `./mvnw test -Dtest=UC003CancelarUnaInscripcionTest`. Como el repositorio ahora es un spy en toda la clase, conviene correr también `./mvnw verify` para confirmar que las otras pruebas siguen pasando.
+
+Siguiente: /coverage-check UC-003
+
+Sesión: 34192f29-3233-48a8-a361-0fbfe0717b76
