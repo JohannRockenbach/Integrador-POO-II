@@ -1,0 +1,82 @@
+Comando: /implement UC-002
+Modelo: sonnet
+Inicio: 2026-12-06 13:58:58
+Fin: 2026-12-06 13:59:58  código de salida: 0
+
+Voy a leer la especificación y el código existente.
+
+[Bash] cat docs/use_cases/UC-002-*.md && ls docs docs/adr docs/**/adr 2>/dev/null; find src -type f | grep -v target | sort; ls registro | tail -3
+Ya hay código para UC-002. Reconcilio: leo todo lo relevante.
+
+[Bash] for f in src/main/java/edu/unam/talleres/controlador/InscripcionController.java src/main/java/edu/unam/talleres/servicio/InscripcionService.java src/main/java/edu/unam/talleres/modelo/Inscripcion.java src/main/java/edu/unam/talleres/modelo/InscripcionException.java src/main/java/edu/unam/talleres/modelo/Taller.java src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java src/main/java/edu/unam/talleres/dto/TallerOpcion.java src/main/java/edu/unam/talleres/repositorio/*.java src/main/jte/inscribir/formulario.jte; do echo "=== $f"; cat $f; done; cat docs/adr/ADR-00{5,6,8}.md | head -150; grep -n "FR-002\|NFR-001\|NFR-002\|C-00[1-4]" docs/requirements.md; cat registro/017-implement-UC-002.txt | head -30
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main && cat java/edu/unam/talleres/controlador/InscripcionController.java java/edu/unam/talleres/servicio/InscripcionService.java java/edu/unam/talleres/modelo/Inscripcion.java java/edu/unam/talleres/modelo/InscripcionException.java java/edu/unam/talleres/dto/FormularioInscripcion.java java/edu/unam/talleres/repositorio/InscripcionRepository.java jte/inscribir/formulario.jte
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II && cat docs/adr/ADR-006.md docs/adr/ADR-008.md; grep -n "FR-002\|NFR-001\|NFR-002\|C-00[1-4]" docs/requirements.md; head -c 1500 registro/017-implement-UC-002.txt
+[Bash] cat src/main/java/edu/unam/talleres/modelo/Taller.java src/main/java/edu/unam/talleres/repositorio/TallerRepository.java; grep -n "Optimistic\|flush" -r src | grep -v "^src/main/java/edu/unam/talleres/controlador/InscripcionController"; cat docs/adr/ADR-003.md | sed -n 1,40p
+[Bash] sed -n 200,235p src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+Reconcilio con ADR-008: excepción del dominio, `flush()` dentro del `try` y controlador sin clases de Spring.
+
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres && cat > modelo/ConflictoConcurrenciaException.java <<'EOF'
+package edu.unam.talleres.modelo;
+
+public class ConflictoConcurrenciaException extends InscripcionException {
+
+    public ConflictoConcurrenciaException(String message) {
+        super(message);
+    }
+}
+EOF
+python3 - <<'EOF'
+p='servicio/InscripcionService.java'
+s=open(p).read()
+s=s.replace("import edu.unam.talleres.modelo.Inscripcion;","import edu.unam.talleres.modelo.ConflictoConcurrenciaException;\nimport edu.unam.talleres.modelo.Inscripcion;")
+s=s.replace("import org.springframework.stereotype.Service;","import org.springframework.orm.ObjectOptimisticLockingFailureException;\nimport org.springframework.stereotype.Service;")
+s=s.replace("""        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
+""","""        inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
+        try {
+            // UC-002 A4: la versión del taller se comprueba aquí, dentro del método (ADR-008).
+            inscripciones.flush();
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            throw new ConflictoConcurrenciaException("El taller cambió y la inscripción no quedó hecha.");
+        }
+""")
+open(p,'w').write(s)
+p='controlador/InscripcionController.java'
+s=open(p).read()
+s=s.replace("import org.springframework.orm.ObjectOptimisticLockingFailureException;\n","")
+i=s.index("        } catch (ObjectOptimisticLockingFailureException")
+j=s.index("        }\n    }\n\n    private Long taller")
+s=s[:i]+s[j:]
+open(p,'w').write(s)
+EOF
+cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II && sed -n 28,45p src/main/java/edu/unam/talleres/controlador/InscripcionController.java && ./mvnw -q test-compile 2>&1 | tail -15
+[Write] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/modelo/ConflictoConcurrenciaException.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionService.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionService.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/InscripcionController.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/InscripcionController.java
+[Bash] ./mvnw -q compile 2>&1 | tail -15
+[Bash] ./mvnw -q compile
+El código quedó editado, pero no pude compilarlo. El sistema me pidió aprobación para `./mvnw -q compile` y esta sesión no es interactiva, así que no corrí la compilación.
+
+## Qué encontré
+
+UC-002 (`Approved`) ya estaba implementado: entidad, repositorio, servicio, controlador y plantilla. Lo único que no cumplía la especificación y las ADR era el manejo de A4, el flujo "el taller cambió durante la confirmación".
+
+ADR-008 (Aceptada) lo dice así: el servicio traduce el conflicto de versión a una excepción del dominio. El controlador no debe importar clases de Spring de persistencia.
+
+## Cambios
+
+- **Nueva** `modelo/ConflictoConcurrenciaException`. Extiende `InscripcionException`.
+- **`InscripcionService.inscribir`**: ahora termina con `inscripciones.flush()` dentro de un `try`. Si salta `ObjectOptimisticLockingFailureException`, lanza `ConflictoConcurrenciaException("El taller cambió y la inscripción no quedó hecha.")`. Lleva la marca `UC-002 A4`.
+- **`InscripcionController`**: eliminé el `catch` de `ObjectOptimisticLockingFailureException` y su import. A4 ahora entra por el `catch (InscripcionException)` que ya existía.
+
+## Pendiente
+
+- **Compilar:** no se verificó. Corré `./mvnw -q compile` y avisame si falla.
+- **Prueba rota:** `UC002InscribirUnParticipanteTest.siElTallerCambioMuestraMensajeYNoInscribe` hace que el servicio lance `ObjectOptimisticLockingFailureException`, y el controlador ya no la atrapa. Esa prueba se va a romper. Hay que adaptarla con `/spring-boot-test`; no la toqué porque este skill no crea tests.
+- **Fuera de alcance de UC-002:** `CancelacionService` y `CancelacionController` (UC-003) siguen con el patrón viejo. ADR-008 también los cubre. Se resuelve con `/implement UC-003`.
+- **Huecos en la especificación:** ninguno.
+
+Siguiente: `/spring-boot-test UC-002`
+
+Sesión: b1f45709-1a53-4914-9081-24b5a37e135e

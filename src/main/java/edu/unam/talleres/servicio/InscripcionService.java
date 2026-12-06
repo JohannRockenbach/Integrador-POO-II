@@ -3,11 +3,13 @@ package edu.unam.talleres.servicio;
 import java.util.List;
 
 import edu.unam.talleres.dto.TallerOpcion;
+import edu.unam.talleres.modelo.ConflictoConcurrenciaException;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.InscripcionException;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,5 +45,11 @@ public class InscripcionService {
         boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
                 .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, Inscripcion.VIGENTE);
         inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
+        try {
+            // UC-002 A4: la versión del taller se comprueba aquí, dentro del método (ADR-008).
+            inscripciones.flush();
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            throw new ConflictoConcurrenciaException("El taller cambió y la inscripción no quedó hecha.");
+        }
     }
 }
