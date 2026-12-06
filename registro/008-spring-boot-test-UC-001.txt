@@ -1,0 +1,162 @@
+Comando: /spring-boot-test UC-001
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-06 02:05:52
+Fin: 2026-12-06 02:09:51  código de salida: 0
+
+Leí la especificación UC-001 (Status: Approved) y la convención de prueba del
+proyecto: MockMvc sobre el @Controller, H2 en memoria con Flyway y limpieza de
+inscripciones antes de talleres. Seguí esa convención y agregué las pruebas de
+la entidad, igual que InscripcionTest para UC-002/UC-003.
+
+[Read] docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Read] docs/entity_model.md
+[Read] src/main/java/edu/unam/talleres/controlador/TallerController.java
+[Read] src/main/java/edu/unam/talleres/servicio/TallerService.java
+[Read] src/main/java/edu/unam/talleres/modelo/Taller.java
+[Read] src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java
+[Read] src/main/jte/alta/formulario.jte
+[Read] src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+[Read] src/test/java/edu/unam/talleres/InscripcionTest.java
+[Write] src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java
+[Write] src/test/java/edu/unam/talleres/TallerTest.java
+[Bash] ./mvnw -q test -Dtest='UC001DarDeAltaUnTallerTest,TallerTest'
+[Bash] ./mvnw test
+[Bash] ./mvnw verify
+
+Escribí las pruebas de UC-001. El Status es Approved, así que se puede probar.
+No toqué la línea **Status:**.
+
+**Archivos nuevos**
+- `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java`: flujo
+  principal y flujos alternativos con @SpringBootTest y MockMvc sobre H2 en
+  memoria (Flyway aplica el esquema). El @BeforeEach borra primero las
+  inscripciones y después los talleres.
+- `src/test/java/edu/unam/talleres/TallerTest.java`: pruebas unitarias de la
+  entidad, sin Spring (ADR-002), que cubren cada regla BR-001, BR-002 y BR-003.
+
+**Cobertura (8 tests de caso de uso + 6 de entidad)**
+- **Flujo principal:** da de alta el taller, redirige a /talleres/nuevo con el
+  mensaje "Taller dado de alta." y verifica en la base el nombre, la fecha y el
+  cupo guardados (BR-001). El mismo test comprueba que el taller recién creado
+  recibe inscripciones, porque nace abierto (BR-003).
+- **A1:** un test por dato faltante o inválido: nombre en blanco, fecha vacía,
+  formato de fecha distinto de dd/mm/aaaa, fecha que no es posterior a hoy,
+  cupo no numérico y cupo fuera del rango 1..100. Cada uno verifica el mensaje
+  en español, que los datos ingresados se conservan en el formulario y que no
+  se persiste ningún taller (BR-001, BR-002).
+- **A2:** abrir el formulario dos veces sin confirmar no persiste nada, deja el
+  formulario vacío y no muestra alertas.
+- **Entidad:** nombre nulo o en blanco, fecha nula, fecha no posterior a hoy,
+  cupo fuera de rango, cupos de los extremos 1 y 100, y taller que nace abierto.
+
+**Resultado**
+`./mvnw verify`: BUILD SUCCESS. Surefire ejecutó 38 pruebas (0 fallos) y
+Failsafe ejecutó las 6 pruebas Playwright existentes (0 fallos).
+
+Siguiente: /coverage-check UC-001
+Fin: 2026-12-06 02:10:09  código de salida: 0
+
+[engram_mem_current_project]  -> completed
+[bash] ls docs/use_cases/ 2>/dev/null; echo "---"; ls docs/; echo "--- status"; git status --short | head -30; git branch --show-current -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && find src -type f | sort; echo "--- registro"; ls registro/ | head; echo "--- adr"; ls docs/adr -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat src/main/java/edu/unam/talleres/UseCase.java; echo "=== CONTROLADOR"; cat src/main/java/edu/unam/talleres/controlador/TallerController.java; echo "=== SERVICIO"; cat src/main/java/edu/unam/talleres/servicio/TallerService.java; echo "=== DTO"; cat src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat src/main/java/edu/unam/talleres/modelo/Taller.java; echo "=== EXC"; cat src/main/java/edu/unam/talleres/modelo/TallerException.java; echo "=== REPO"; cat src/main/java/edu/unam/talleres/repositorio/TallerRepository.java; echo "=== PROPS"; cat src/main/resources/application.properties -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat src/test/java/edu/unam/talleres/InscripcionTest.java; echo "=== ARQ"; cat src/test/java/edu/unam/talleres/ArquitecturaTest.java; echo "=== registro 008"; cat registro/008-spring-boot-test-UC-001.txt 2>/dev/null | head -60 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat src/main/jte/alta/formulario.jte; echo "=== MIGR V001"; cat src/main/resources/db/migration/V001__create_taller_table.sql; echo "=== registro 008 full"; cat registro/008-spring-boot-test-UC-001.txt -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && grep -n -A40 -i "taller" docs/entity_model.md | head -80; echo "=== POM test deps"; grep -n -B2 -A6 -i "surefire\|failsafe\|playwright\|archunit\|mockito" pom.xml | head -80 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && git log --oneline -8; echo "=== ls registro"; ls -la registro/; echo "=== tracked?"; git ls-files registro | head; echo "=== test dir"; git ls-files src/test -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat registro/006-spring-boot-test-UC-002.txt -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && git status --short; echo "=== dev"; ls dev 2>/dev/null | head -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && sed -n '1,60p' pom.xml; echo "=== targets"; ls target/classes 2>/dev/null | head -3; ls target/test-classes/edu/unam/talleres 2>/dev/null | head -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && sed -n '1,80p' src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/TallerTest.java -> completed
+Leí la especificación (`Status: Approved`) y la convención de pruebas del proyecto (MockMvc sobre el `@Controller`, H2 en memoria con Flyway, limpieza de inscripciones antes de talleres). Escribo las pruebas.
+
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q test -Dtest='UC001DarDeAltaUnTallerTest,TallerTest' 2>&1 | tail -60 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ls -t target/surefire-reports/*.txt 2>/dev/null | head -4; echo "==="; cat target/surefire-reports/edu.unam.talleres.UC001DarDeAltaUnTallerTest.txt target/surefire-reports/edu.unam.talleres.TallerTest.txt 2>/dev/null -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q test 2>&1 | grep -E "Tests run|ERROR|FAIL|BUILD" | tail -30; echo "exit=$?" -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && grep -h "Tests run" target/surefire-reports/*.txt -> completed
+[bash] ls ~/.cache/ms-playwright 2>/dev/null | head; which chromium chromium-browser google-chrome 2>/dev/null; echo "---"; cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ls target/failsafe-reports 2>/dev/null | head -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat target/failsafe-reports/edu.unam.talleres.UC002InscribirUnParticipanteIT.txt | head -20; echo "=== running verify"; ./mvnw verify 2>&1 | grep -E "Tests run:|BUILD|ERROR|FAIL" | tail -20 -> completed
+[bash] date '+%Y-%m-%d %H:%M:%S' -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat >> registro/008-spring-boot-test-UC-001.txt <<'EOF'
+Fin: 2026-12-06 02:09:51  código de salida: 0
+
+Leí la especificación UC-001 (Status: Approved) y la convención de prueba del
+proyecto: MockMvc sobre el @Controller, H2 en memoria con Flyway y limpieza de
+inscripciones antes de talleres. Seguí esa convención y agregué las pruebas de
+la entidad, igual que InscripcionTest para UC-002/UC-003.
+
+[Read] docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Read] docs/entity_model.md
+[Read] src/main/java/edu/unam/talleres/controlador/TallerController.java
+[Read] src/main/java/edu/unam/talleres/servicio/TallerService.java
+[Read] src/main/java/edu/unam/talleres/modelo/Taller.java
+[Read] src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java
+[Read] src/main/jte/alta/formulario.jte
+[Read] src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+[Read] src/test/java/edu/unam/talleres/InscripcionTest.java
+[Write] src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java
+[Write] src/test/java/edu/unam/talleres/TallerTest.java
+[Bash] ./mvnw -q test -Dtest='UC001DarDeAltaUnTallerTest,TallerTest'
+[Bash] ./mvnw test
+[Bash] ./mvnw verify
+
+Escribí las pruebas de UC-001. El Status es Approved, así que se puede probar.
+No toqué la línea **Status:**.
+
+**Archivos nuevos**
+- `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java`: flujo
+  principal y flujos alternativos con @SpringBootTest y MockMvc sobre H2 en
+  memoria (Flyway aplica el esquema). El @BeforeEach borra primero las
+  inscripciones y después los talleres.
+- `src/test/java/edu/unam/talleres/TallerTest.java`: pruebas unitarias de la
+  entidad, sin Spring (ADR-002), que cubren cada regla BR-001, BR-002 y BR-003.
+
+**Cobertura (8 tests de caso de uso + 6 de entidad)**
+- **Flujo principal:** da de alta el taller, redirige a /talleres/nuevo con el
+  mensaje "Taller dado de alta." y verifica en la base el nombre, la fecha y el
+  cupo guardados (BR-001). El mismo test comprueba que el taller recién creado
+  recibe inscripciones, porque nace abierto (BR-003).
+- **A1:** un test por dato faltante o inválido: nombre en blanco, fecha vacía,
+  formato de fecha distinto de dd/mm/aaaa, fecha que no es posterior a hoy,
+  cupo no numérico y cupo fuera del rango 1..100. Cada uno verifica el mensaje
+  en español, que los datos ingresados se conservan en el formulario y que no
+  se persiste ningún taller (BR-001, BR-002).
+- **A2:** abrir el formulario dos veces sin confirmar no persiste nada, deja el
+  formulario vacío y no muestra alertas.
+- **Entidad:** nombre nulo o en blanco, fecha nula, fecha no posterior a hoy,
+  cupo fuera de rango, cupos de los extremos 1 y 100, y taller que nace abierto.
+
+**Resultado**
+`./mvnw verify`: BUILD SUCCESS. Surefire ejecutó 38 pruebas (0 fallos) y
+Failsafe ejecutó las 6 pruebas Playwright existentes (0 fallos).
+
+Siguiente: /coverage-check UC-001
+EOF
+tail -5 registro/008-spring-boot-test-UC-001.txt -> completed
+`Status: Approved` → probé el caso sin tocar esa línea.
+
+**Archivos nuevos**
+- `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java` — flujo principal y alternativos con `@SpringBootTest` + MockMvc (H2 en memoria, esquema por Flyway). El `@BeforeEach` borra inscripciones y después talleres, como el resto del proyecto.
+- `src/test/java/edu/unam/talleres/TallerTest.java` — reglas de la entidad sin Spring, siguiendo la convención de `InscripcionTest`.
+
+**Cobertura (8 + 6 tests)**
+- **Principal:** alta → redirect a `/talleres/nuevo`, flash "Taller dado de alta." y verificación en base de nombre, fecha y cupo; el mismo test comprueba que el taller recién creado recibe inscripciones (nace abierto, BR-003).
+- **A1:** un test por caso — nombre en blanco, fecha vacía, formato distinto de dd/mm/aaaa, fecha no posterior a hoy, cupo no numérico y cupo fuera de 1..100. Cada uno afirma el mensaje exacto, la conservación de los datos en el formulario y que no se persiste nada.
+- **A2:** abrir dos veces sin confirmar deja el formulario vacío, sin alertas y sin talleres.
+- **Entidad:** nombre nulo/blanco, fecha nula, fecha no futura, cupo fuera de rango, extremos 1 y 100, y taller abierto.
+
+**Resultado**
+`./mvnw verify` → BUILD SUCCESS: 38 pruebas surefire y 6 Playwright, 0 fallos.
+
+`Risk: none` (solo pruebas; no cambié código de producción).
+
+Siguiente: `/coverage-check UC-001`
+
+Nota: no guardé memoria en Engram porque detecta dos proyectos (`integrador poo ii` e `integrador-poo-ii`) para este mismo directorio y no quise adivinar.
+
+Sesión: ses_db6417171ffeiLSfRK13AvegGC
