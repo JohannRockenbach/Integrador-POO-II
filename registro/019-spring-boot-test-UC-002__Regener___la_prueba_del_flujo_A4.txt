@@ -1,0 +1,57 @@
+Comando: /spring-boot-test UC-002. Regenerá la prueba del flujo A4 (el taller cambió): ADR-008 mueve la traducción de ObjectOptimisticLockingFailureException a ConflictoConcurrenciaException dentro de InscripcionService, así que ya no podés hacer que el servicio lance la excepción de Spring. Simulá el fallo un nivel más abajo, en el repositorio (flush), para que el servicio lo traduzca y el test verifique el mensaje de la pantalla y que no se crea la inscripción. No toques el resto de las pruebas.
+Modelo: sonnet
+Inicio: 2026-12-06 14:05:11
+Fin: 2026-12-06 14:05:48  código de salida: 0
+
+Voy a leer la especificación, el ADR-008 y la prueba actual.
+
+[Bash] cat docs/use_cases/UC-002-*.md | head -80; ls docs/adr docs/**/adr 2>/dev/null; find src -name '*UC002*' -o -name 'ConflictoConcurrencia*' -o -name 'InscripcionService*' -o -name 'InscripcionRepository*'
+[Bash] cat docs/adr/ADR-008.md; cat src/main/java/edu/unam/talleres/servicio/InscripcionService.java src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java src/main/java/edu/unam/talleres/modelo/ConflictoConcurrenciaException.java; cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+El servicio ya implementa ADR-008. Reemplazo solo el test A4 y el spy: ahora el fallo se simula en `InscripcionRepository.flush()`.
+
+[Bash] python3 - <<'EOF'
+p='src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java'
+s=open(p,encoding='utf-8').read()
+s=s.replace("import static org.mockito.ArgumentMatchers.any;\nimport static org.mockito.ArgumentMatchers.anyString;\n","")
+s=s.replace("import edu.unam.talleres.servicio.InscripcionService;\n","")
+s=s.replace("""    @Autowired
+    private InscripcionRepository inscripcionRepository;
+
+    @MockitoSpyBean
+    private InscripcionService inscripcionService;
+""","""    @MockitoSpyBean
+    private InscripcionRepository inscripcionRepository;
+""")
+s=s.replace("""        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller.getId()))
+                .when(inscripcionService).inscribir(any(), anyString(), anyString());
+""","""        // ADR-008: el fallo de versión ocurre en el flush del repositorio; el servicio lo traduce.
+        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller.getId()))
+                .when(inscripcionRepository).flush();
+""")
+open(p,'w',encoding='utf-8').write(s)
+EOF
+./mvnw -q test -Dtest=UC002InscribirUnParticipanteTest 2>&1 | tail -30
+Uso Edit en lugar de Python.
+
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java
+[Bash] ./mvnw -q test -Dtest=UC002InscribirUnParticipanteTest 2>&1 | tail -30
+[Bash] ./mvnw -q test -Dtest=UC002InscribirUnParticipanteTest 2>&1 | tail -30
+Edité la prueba de A4, pero no pude correrla. El permiso para ejecutar `./mvnw` quedó pendiente de aprobación en esta sesión, así que no hay resultado de la prueba.
+
+En `UC002InscribirUnParticipanteTest.java` cambié solo lo de A4:
+- **Spy:** `InscripcionRepository` pasó a ser `@MockitoSpyBean` y quité el spy de `InscripcionService`.
+- **Fallo simulado:** `doThrow(new ObjectOptimisticLockingFailureException(...)).when(inscripcionRepository).flush()`. El servicio atrapa esa excepción alrededor de su `flush()` y lanza `ConflictoConcurrenciaException`, como pide ADR-008. El servicio ya lo hacía.
+- **Qué verifica el test:** la vista `inscribir/formulario`, el mensaje "El taller cambió y la inscripción no quedó hecha.", que se conserve el nombre ingresado y que `inscripcionRepository.count()` sea 0.
+- **Imports:** quité los de `any`, `anyString` y `InscripcionService`, que ya no se usan.
+- **Resto de pruebas:** no toqué sus métodos. El spy cambió la inyección del repositorio para toda la clase, y `./mvnw test` debería confirmar que siguen verdes.
+
+Me queda una duda por verificar: que `@MockitoSpyBean` funcione sobre el proxy JDK de Spring Data. Debería, pero no lo comprobé.
+
+Corré `./mvnw test -Dtest=UC002InscribirUnParticipanteTest` y después `./mvnw verify`, porque los tests de base comparten la H2. Si querés, apruebo yo la ejecución cuando me des el permiso.
+
+Siguiente: /playwright-test UC-002 (si querés prueba de navegador de esta pantalla). Si no, /coverage-check UC-002.
+
+Sesión: ab0a1277-cf92-454b-9246-9e330cba78bc

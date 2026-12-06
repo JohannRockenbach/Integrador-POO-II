@@ -1,8 +1,6 @@
 package edu.unam.talleres;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -19,7 +17,6 @@ import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
-import edu.unam.talleres.servicio.InscripcionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,11 +37,8 @@ class UC002InscribirUnParticipanteTest {
     @Autowired
     private TallerRepository tallerRepository;
 
-    @Autowired
-    private InscripcionRepository inscripcionRepository;
-
     @MockitoSpyBean
-    private InscripcionService inscripcionService;
+    private InscripcionRepository inscripcionRepository;
 
     @BeforeEach
     void limpiar() {
@@ -210,8 +204,9 @@ class UC002InscribirUnParticipanteTest {
     @UseCase(id = "UC-002", scenario = "A4: El taller cambió durante la confirmación")
     void siElTallerCambioMuestraMensajeYNoInscribe() throws Exception {
         Taller taller = taller("Cerámica", 5);
+        // ADR-008: el fallo de versión ocurre en el flush del repositorio; el servicio lo traduce.
         doThrow(new ObjectOptimisticLockingFailureException(Taller.class, taller.getId()))
-                .when(inscripcionService).inscribir(any(), anyString(), anyString());
+                .when(inscripcionRepository).flush();
 
         MvcResult resultado = mvc.perform(post("/inscripciones")
                 .param("tallerId", taller.getId().toString())
