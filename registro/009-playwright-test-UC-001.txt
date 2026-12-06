@@ -1,0 +1,46 @@
+Comando: /playwright-test UC-001
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-06 02:10:16
+Fin: 2026-12-06 02:12:21  código de salida: 0
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/playwright-test/SKILL.md -> completed
+I'll start by loading the full skill instructions and then verify the state of UC-001.
+
+[bash] ls docs/use_cases/ && echo "---" && ls src/test/java -R | head -50 -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+[bash] find src/main -name "*Taller*" -o -name "*.jte" | sort -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/controlador/TallerController.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/alta/formulario.jte -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/layout/marco.jte -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/TallerService.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[bash] find src/test -name "UseCase.java"; echo "---"; grep -n "playwright" pom.xml -> completed
+[bash] grep -rn "@interface UseCase" . --include=*.java 2>/dev/null; echo "---"; find . -name "UseCase*.java" -not -path "*/target/*" -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/UseCase.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/repositorio/TallerRepository.java -> completed
+[bash] sed -n 60,140p pom.xml -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java -> completed
+[bash] ./mvnw -q -Dtest=UC001DarDeAltaUnTallerIT -Dsurefire.failIfNoSpecifiedTests=false test 2>&1 | tail -60 -> completed
+[bash] ls target/surefire-reports/ 2>/dev/null; echo "---"; grep -h "tests=" target/surefire-reports/*.xml 2>/dev/null | head -> completed
+[bash] ls -l --time-style=+%H:%M:%S target/surefire-reports/*.xml -> completed
+[bash] ./mvnw verify 2>&1 | grep -E "Tests run|BUILD|ERROR|FAIL" | tail -30 -> completed
+[engram_mem_current_project]  -> completed
+Listo. Creé `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java` con Playwright contra el `TallerController` real (`RANDOM_PORT`).
+
+**Qué cubre (8 tests):**
+- **Flujo principal:** abre `/talleres/nuevo`, verifica el formulario (Nombre, Fecha, Cupo), confirma y afirma «Taller dado de alta.», formulario vacío y el taller persistido con su fecha y cupo (vía `JdbcTemplate`, igual que la prueba MVC), y que nace abierto.
+- **A1 (todos los caminos visibles):** nombre faltante, fecha faltante, fecha de hoy, fecha en otro formato, cupo no numérico y cupo fuera de rango (`0`, `101`, `-3`). En cada caso afirma el mensaje en español, la conservación de los datos y que no se crea nada; el de nombre además continúa en el paso 3 y concreta el alta.
+- **A2:** completa el formulario, navega a Inicio y vuelve: campos vacíos y ningún taller creado.
+
+Localizadores por rol/etiqueta (`getByRole`, `getByLabel`), sin `waitForTimeout`. No toqué `pom.xml` ni el `**Status:**` (está `Approved`).
+
+**Verificación:** `./mvnw verify` → BUILD SUCCESS, 38 pruebas de surefire y 14 IT (6 de UC-002 + 8 nuevas) sin fallos.
+
+Nota: no guardé memoria en Engram porque el proyecto está ambiguo (`integrador poo ii` vs `integrador-poo-ii`) y no corresponde adivinar el scope.
+
+Siguiente: /coverage-check UC-001
+
+Sesión: ses_db63d6beaffeeMCFyg8NEHG5Wq
