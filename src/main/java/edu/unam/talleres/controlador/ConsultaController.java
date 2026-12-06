@@ -1,6 +1,7 @@
 package edu.unam.talleres.controlador;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.unam.talleres.dto.ConsultaFormulario;
 import edu.unam.talleres.servicio.ConsultaService;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping("/talleres")
 public class ConsultaController {
 
+    private static final String TALLER_NO_ENCONTRADO = "No se encontró el taller.";
+
     private final ConsultaService consultas;
 
     public ConsultaController(ConsultaService consultas) {
@@ -25,15 +28,18 @@ public class ConsultaController {
     public String consultar(@RequestParam(required = false) Long tallerId, Model model) {
         if (tallerId == null) {
             model.addAttribute("formulario",
-                    new ConsultaFormulario(consultas.talleres(), "", null, List.of(), false));
+                    new ConsultaFormulario(consultas.talleres(), "", null, List.of(), false, null));
             return "consultar/inscriptos";
         }
-        ConsultaResultado resultado = consultas.consulta(tallerId);
-        if (resultado == null) {
-            return "redirect:/talleres";
+        Optional<ConsultaResultado> resultado = consultas.consulta(tallerId);
+        if (resultado.isEmpty()) {
+            model.addAttribute("formulario",
+                    new ConsultaFormulario(consultas.talleres(), "", null, List.of(), false,
+                            TALLER_NO_ENCONTRADO));
+            return "consultar/inscriptos";
         }
         model.addAttribute("formulario", new ConsultaFormulario(consultas.talleres(), tallerId.toString(),
-                resultado.tallerNombre(), resultado.inscriptos(), true));
+                resultado.get().tallerNombre(), resultado.get().inscriptos(), true, null));
         return "consultar/inscriptos";
     }
 }

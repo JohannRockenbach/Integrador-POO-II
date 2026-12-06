@@ -1,0 +1,51 @@
+Comando: /implement UC-004
+Modelo: sonnet
+Inicio: 2026-12-06 12:04:43
+Fin: 2026-12-06 12:05:55  cÃ³digo de salida: 0
+
+[Skill] 
+[Glob] docs/**/*.md
+[Glob] src/**/*
+The implementation already exists, so I'll reconcile it. I'm reading the spec, ADRs and code.
+
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-004-consultar-inscriptos.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-006.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-005.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\glossary.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\entity_model.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\ConsultaService.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\ConsultaController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\dto\ConsultaFormulario.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\dto\InscriptoOpcion.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\consultar\inscriptos.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosTest.java
+[Grep] mensaje|alert-danger
+[Grep] ConsultaFormulario|ConsultaService|consultas\.consulta
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\ConsultaService.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\ConsultaService.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\ConsultaService.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\dto\ConsultaFormulario.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\ConsultaController.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\consultar\inscriptos.jte
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\ConsultaController.java
+[Bash] ./mvnw -q test-compile 2>&1 | tail -30
+UC-004 ya estaba implementado, así que lo reconcilié con el flujo A3 y con ADR-006. Compila (`./mvnw -q test-compile`), pero no corrí las pruebas.
+
+**Cambios:**
+- **`ConsultaService.consulta`:** devuelve `Optional<ConsultaResultado>` en vez de `null`, como pide ADR-006. Las marcas `UC-004 BR-001` y `BR-002` siguen donde estaban.
+- **`ConsultaController`:** si el taller no existe, ya no redirige. Vuelve a mostrar `consultar/inscriptos` con el mensaje "No se encontró el taller.".
+- **`ConsultaFormulario`:** tiene un campo nuevo, `String error`. No usa `Optional`, como exige ADR-006.
+- **`consultar/inscriptos.jte`:** muestra el mensaje en un `alert alert-danger` bajo el `<h1>`.
+
+**Sin tocar:**
+- **Estado del caso:** `**Status:** Approved`, así que se podía implementar.
+- **Paquetes:** el código ya estaba en los paquetes de ADR-005, así que no moví nada.
+- **Esquema:** no hay migración nueva.
+
+**Pendiente:** `UC004ConsultarInscriptosTest.unTallerInexistenteVuelveALaConsultaSinResultados` todavía espera la redirección a `/talleres`, así que va a fallar. Corresponde al skill `spring-boot-test`, que debe verificar el mensaje y marcar el escenario como A3 en lugar de A2. El IT de Playwright de UC-004 también puede necesitar revisión.
+
+No hay preguntas abiertas de especificación.
+
+Siguiente: `/spring-boot-test UC-004`
+
+SesiÃ³n: efc300f3-9b96-4407-9f4e-d4c955009cb0

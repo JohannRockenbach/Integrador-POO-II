@@ -4,6 +4,10 @@
         contenido = @`
         <h1>Consultar inscriptos</h1>
 
+        @if(formulario.error() != null)
+        <p class="alert alert-danger">${formulario.error()}</p>
+        @endif
+
         <form method="get" action="/talleres">
             <div class="mb-3">
                 <label class="form-label" for="tallerId">Taller</label>
