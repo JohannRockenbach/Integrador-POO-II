@@ -4,54 +4,34 @@ import java.util.List;
 
 import edu.unam.talleres.dto.InscripcionOpcion;
 import edu.unam.talleres.modelo.ConflictoConcurrenciaException;
-import edu.unam.talleres.modelo.EstadoInscripcion;
-import edu.unam.talleres.modelo.Inscripcion;
-import edu.unam.talleres.modelo.InscripcionException;
-import edu.unam.talleres.repositorio.InscripcionRepository;
-import edu.unam.talleres.repositorio.TallerRepository;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Fachada del caso de uso de cancelación.
+ *
+ * No declara transacción: la transacción vive en {@link CancelacionTransaccional}
+ * y el conflicto de versión se detecta al volver de ella. Por eso la traducción a
+ * la excepción del dominio ocurre acá (ADR-009).
+ */
 @Service
 public class CancelacionService {
 
-    private final TallerRepository talleres;
+    private final CancelacionTransaccional transaccional;
 
-    private final InscripcionRepository inscripciones;
-
-    public CancelacionService(TallerRepository talleres, InscripcionRepository inscripciones) {
-        this.talleres = talleres;
-        this.inscripciones = inscripciones;
+    public CancelacionService(CancelacionTransaccional transaccional) {
+        this.transaccional = transaccional;
     }
 
-    @Transactional(readOnly = true)
     public List<InscripcionOpcion> vigentes() {
-        return inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).stream()
-                .map(inscripcion -> new InscripcionOpcion(inscripcion.getId(),
-                        inscripcion.getTaller().getNombre(), inscripcion.getNombre(),
-                        inscripcion.getDocumento()))
-                .toList();
+        return transaccional.vigentes();
     }
 
-    @Transactional
     public void cancelar(Long inscripcionId) {
-        Inscripcion inscripcion = inscripcionId == null ? null
-                : inscripciones.findById(inscripcionId).orElse(null);
-        if (inscripcion == null) {
-            throw new InscripcionException("La inscripción ya no está vigente.");
-        }
-        // La cancelación toca el taller en la misma transacción: si otro movimiento
-        // lo cambió, la confirmación falla con bloqueo optimista (ADR-003).
-        talleres.buscarParaInscribir(inscripcion.getTaller().getId());
-        inscripcion.cancelar();
-        inscripciones.save(inscripcion);
-        // UC-003 BR-003: el lugar vuelve al cupo; la disponibilidad sale de contar
-        // las vigentes, sin contador almacenado.
         try {
-            // UC-003 A1: la versión del taller se comprueba aquí, dentro del método (ADR-008).
-            inscripciones.flush();
+            transaccional.cancelar(inscripcionId);
         } catch (ObjectOptimisticLockingFailureException ex) {
+            // UC-003 A1: otro movimiento cambió el taller y la cancelación no se confirmó.
             throw new ConflictoConcurrenciaException("La inscripción ya no está vigente.");
         }
     }
