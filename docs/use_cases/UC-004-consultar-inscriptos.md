@@ -40,6 +40,14 @@
 1. El sistema descarta la consulta.
 2. Use case ends.
 
+### A3: El taller no existe
+
+**Trigger:** El taller elegido no existe al consultar (step 4)  
+**Flow:**
+
+1. El sistema muestra un mensaje en español que indica que no se encontró el taller.
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
