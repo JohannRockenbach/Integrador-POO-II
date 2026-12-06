@@ -120,6 +120,8 @@
 				</configuration>
 				<executions>
 					<execution>
+						<!-- m2e (IDE) no conoce este goal; lo ejecuta igual al importar/compilar -->
+						<?m2e execute onConfiguration,onIncremental?>
 						<phase>generate-sources</phase>
 						<goals>
 							<goal>generate</goal>

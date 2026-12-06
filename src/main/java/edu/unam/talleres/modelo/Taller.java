@@ -21,6 +21,7 @@ public class Taller {
     @Column(length = 100, nullable = false)
     private String nombre;
 
+    @Column(nullable = false)
     private LocalDate fecha;
 
     private int cupo;
