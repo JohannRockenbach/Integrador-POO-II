@@ -2,7 +2,6 @@ package edu.unam.talleres;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -26,6 +25,8 @@ import org.springframework.test.web.servlet.MvcResult;
 class UC004ConsultarInscriptosTest {
 
     private static final String SIN_INSCRIPTOS = "El taller no tiene inscriptos vigentes.";
+
+    private static final String TALLER_NO_ENCONTRADO = "No se encontró el taller.";
 
     @Autowired
     private MockMvc mvc;
@@ -164,15 +165,24 @@ class UC004ConsultarInscriptosTest {
     }
 
     @Test
-    @UseCase(id = "UC-004", scenario = "A2: El bedel abandona la consulta")
-    void unTallerInexistenteVuelveALaConsultaSinResultados() throws Exception {
+    @UseCase(id = "UC-004", scenario = "A3: El taller no existe")
+    void unTallerInexistenteMuestraElMensajeDeTallerNoEncontrado() throws Exception {
         Taller taller = taller("Cerámica", 5);
         inscripcion(taller, "Ana Pérez", "30111222");
 
-        mvc.perform(get("/talleres").param("tallerId", "999999"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/talleres"));
+        // ADR-006: no hay redirección; se vuelve a mostrar la consulta con el mensaje.
+        MvcResult resultado = mvc.perform(get("/talleres").param("tallerId", "999999"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("consultar/inscriptos"))
+                .andReturn();
 
+        String html = cuerpo(resultado);
+        assertThat(html).contains(TALLER_NO_ENCONTRADO);
+        assertThat(html).contains("Cerámica");
+        assertThat(html).doesNotContain("Inscriptos de");
+        assertThat(html).doesNotContain("Ana Pérez").doesNotContain("30111222");
+        assertThat(html).doesNotContain(SIN_INSCRIPTOS);
+        assertThat(tallerRepository.count()).isEqualTo(1);
         assertThat(inscripcionRepository.count()).isEqualTo(1);
     }
 }

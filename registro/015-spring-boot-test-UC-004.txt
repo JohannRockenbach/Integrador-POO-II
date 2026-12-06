@@ -1,0 +1,51 @@
+Comando: /spring-boot-test UC-004
+Modelo: sonnet
+Inicio: 2026-12-06 12:10:32
+Fin: 2026-12-06 12:11:39  cÃ³digo de salida: 0
+
+Interpreto esto como `/spring-boot-test UC-004`: Git Bash convirtió la ruta del comando. Primero reviso la nota de memoria sobre los skills y después lanzo el skill.
+
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\skills-siempre-con-ejecutar-sh.md
+[Skill] 
+Voy a revisar `ejecutar.sh` y el registro sin seguimiento. Así sé si esta corrida ya la lanzó el script o si tengo que lanzarla yo.
+
+[Bash] cat ejecutar.sh; echo ----; ls registro | tail -5; echo ----; head -c 1500 registro/015-spring-boot-test-UC-004.txt
+[Bash] cat docs/use_cases/UC-004*.md; echo ======; find src -type f | grep -v '/static/' | sort; echo =====; ls docs/adr docs/**/adr 2>/dev/null; git log --stat -3 --format='%h %s' | head -50
+Status es `Approved`, así que se puede seguir. Ya existe una `UC004ConsultarInscriptosTest`, y la leo junto con el código y ADR-006.
+
+[Bash] cat src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java; echo =====; cat src/main/java/edu/unam/talleres/controlador/ConsultaController.java src/main/java/edu/unam/talleres/servicio/ConsultaService.java src/main/java/edu/unam/talleres/dto/ConsultaFormulario.java src/main/jte/consultar/inscriptos.jte; echo ====; cat docs/adr/ADR-006.md
+[Bash] cat src/main/java/edu/unam/talleres/UseCase.java | tail -20
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosTest.java
+Ahora corro las pruebas de surefire. El `verify` completo levanta Playwright, que no es de este skill.
+
+[Bash] ./mvnw -q test 2>&1 | tail -40; echo EXIT=${PIPESTATUS[0]}
+[Bash] ./mvnw test 2>&1 | grep -E "Tests run|FAIL|ERROR|BUILD" | tail -30
+Las pruebas de UC-004 pasan: son 6, y las 62 de surefire pasan en conjunto. Solo falta una corrección en la prueba de A3.
+
+**Qué cambié** (solo `src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java`):
+- La prueba de taller inexistente seguía el comportamiento anterior a ADR-006: estaba marcada como A2 y afirmaba una redirección a `/talleres`. La reescribí como `A3: El taller no existe`. Ahora verifica estos puntos:
+  - La respuesta es 200 y la vista es `consultar/inscriptos`, sin redirección.
+  - Aparece el mensaje "No se encontró el taller.".
+  - No aparecen resultados: ni "Inscriptos de", ni los inscriptos, ni el mensaje de A1.
+  - No cambia ningún dato.
+- Agregué la constante `TALLER_NO_ENCONTRADO` y quité el import de `redirectedUrl`, que ya no se usa.
+
+**Cobertura de UC-004:**
+
+| Flujo | Prueba |
+|---|---|
+| Principal (BR-001, BR-002) | `alElegirUnTallerMuestraLosInscriptosVigentesConNombreYDocumento` |
+| BR-001 (canceladas no aparecen) | `noMuestraLasInscripcionesCanceladas` |
+| A1 (sin inscriptos) | Dos pruebas: taller vacío y taller con solo inscripciones canceladas |
+| A2 (abandona) | `abandonarNoMuestraResultadosNiCambiaNingunDato` |
+| A3 (no existe) | `unTallerInexistenteMuestraElMensajeDeTallerNoEncontrado` |
+
+- **Estado:** UC-004 está `Approved` y no toqué la línea `**Status:**`.
+- **Playwright:** no corrí `UC004ConsultarInscriptosIT` ni `verify`. Puede tener la misma expectativa vieja de A3, y su corrección corresponde a `/playwright-test`.
+- **Script:** esta corrida ya la lanzó `ejecutar.sh`, así que no lo volví a invocar. El commit y el registro 015 los hace el script al terminar.
+
+Siguiente: /playwright-test UC-004
+
+SesiÃ³n: acccc7da-60ee-4cab-a507-92a713066515
