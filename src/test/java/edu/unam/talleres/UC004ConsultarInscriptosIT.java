@@ -28,6 +28,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 class UC004ConsultarInscriptosIT {
 
     private static final String SIN_INSCRIPTOS = "El taller no tiene inscriptos vigentes.";
+    private static final String TALLER_NO_ENCONTRADO = "No se encontró el taller.";
 
     private static Playwright playwright;
     private static Browser browser;
@@ -182,14 +183,17 @@ class UC004ConsultarInscriptosIT {
     }
 
     @Test
-    @UseCase(id = "UC-004", scenario = "A2: El bedel abandona la consulta")
-    void unTallerInexistenteVuelveALaConsultaSinResultados() {
+    @UseCase(id = "UC-004", scenario = "A3: El taller no existe")
+    void unTallerInexistenteMuestraElMensajeDeTallerNoEncontrado() {
         Taller taller = taller("Cerámica", 5);
         inscripcion(taller, "Ana Pérez", "30111222");
 
+        // ADR-006: no hay redirección; la consulta vuelve a mostrarse con el mensaje.
         pagina.navigate("http://localhost:" + puerto + "/talleres?tallerId=999999");
 
-        assertThat(pagina).hasURL("http://localhost:" + puerto + "/talleres");
+        assertThat(pagina.getByText(TALLER_NO_ENCONTRADO)).isVisible();
+        assertThat(pagina.getByRole(AriaRole.HEADING)).containsText("Consultar inscriptos");
+        assertThat(pagina.getByLabel("Taller")).containsText("Cerámica");
         assertThat(pagina.getByText("Inscriptos de")).hasCount(0);
         assertThat(pagina.getByText("Ana Pérez")).hasCount(0);
         assertThat(inscripcionRepository.count()).isEqualTo(1);

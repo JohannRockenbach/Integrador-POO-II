@@ -1,0 +1,52 @@
+Comando: /playwright-test UC-004
+Modelo: sonnet
+Inicio: 2026-12-06 12:11:42
+Fin: 2026-12-06 12:13:29  cÃ³digo de salida: 0
+
+[Skill] 
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II"; cat "C:/Users/biter/.claude/projects/C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II/memory/skills-siempre-con-ejecutar-sh.md"; ls .claude/skills/playwright-test; cat docs/use_cases/UC-004*.md; ls docs docs/adr docs/**/adr 2>/dev/null; ls registro; find src -type f | grep -v target; git status --short
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II"; cat ejecutar.sh | head -60; echo ----; cat registro/016-playwright-test-UC-004.txt | head -20; echo ----; cat src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java; cat src/main/jte/consultar/inscriptos.jte; cat src/main/java/edu/unam/talleres/controlador/ConsultaController.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II"; cat docs/adr/ADR-006.md; grep -n "A3\|No se encontró" -B3 -A12 src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java | head -60; grep -n "A3\|no existe" src/test/java/edu/unam/talleres/UC003*IT.java | head
+Reconcilio el último test del IT: ahora es A3 (ADR-006), con mensaje y sin redirección.
+
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II"; python - <<'EOF'
+p='src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java'
+s=open(p,encoding='utf-8').read()
+old=s[s.index('    @Test\n    @UseCase(id = "UC-004", scenario = "A2: El bedel abandona la consulta")\n    void unTallerInexistente'):]
+new='''    @Test
+    @UseCase(id = "UC-004", scenario = "A3: El taller no existe")
+    void unTallerInexistenteMuestraElMensajeDeTallerNoEncontrado() {
+        Taller taller = taller("Cerámica", 5);
+        inscripcion(taller, "Ana Pérez", "30111222");
+
+        // ADR-006: no hay redirección; la consulta vuelve a mostrarse con el mensaje.
+        pagina.navigate("http://localhost:" + puerto + "/talleres?tallerId=999999");
+
+        assertThat(pagina.getByText(TALLER_NO_ENCONTRADO)).isVisible();
+        assertThat(pagina.getByRole(AriaRole.HEADING)).containsText("Consultar inscriptos");
+        assertThat(pagina.getByLabel("Taller")).containsText("Cerámica");
+        assertThat(pagina.getByText("Inscriptos de")).hasCount(0);
+        assertThat(pagina.getByText("Ana Pérez")).hasCount(0);
+        assertThat(inscripcionRepository.count()).isEqualTo(1);
+    }
+}
+'''
+s=s.replace(old,new)
+s=s.replace('    private static final String SIN_INSCRIPTOS = "El taller no tiene inscriptos vigentes.";\n','    private static final String SIN_INSCRIPTOS = "El taller no tiene inscriptos vigentes.";\n    private static final String TALLER_NO_ENCONTRADO = "No se encontró el taller.";\n',1)
+open(p,'w',encoding='utf-8').write(s)
+EOF
+./mvnw -q verify 2>&1 | tail -40
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosIT.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosIT.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw -q verify 2>&1 | tail -40
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && grep -h "tests=\|Tests run" target/failsafe-reports/*UC004*.txt target/surefire-reports/*.txt 2>/dev/null | head
+Reconcilié `UC004ConsultarInscriptosIT` con el flujo A3 de UC-004 y la ADR-006, y `./mvnw verify` pasa con todas las clases juntas. La clase de UC-004 tiene 5 tests en verde.
+
+- **Qué cambió:** el último test tenía el comportamiento anterior a la ADR-006 (redirección a `/talleres`, sin mensaje) y estaba marcado como A2. Ahora es `unTallerInexistenteMuestraElMensajeDeTallerNoEncontrado`, marcado `scenario = "A3: El taller no existe"`. Afirma el mensaje "No se encontró el taller." y que la pantalla de consulta sigue visible, con el combo de talleres y sin resultados. Ya no verifica la redirección. También se agregó la constante `TALLER_NO_ENCONTRADO`.
+- **Qué quedó igual:** el flujo principal, BR-001 (canceladas ocultas), BR-002 (nombre y documento), A1 (sin inscriptos vigentes) y A2 (abandonar) ya coincidían con la especificación. No toqué `**Status:**`, el `pom.xml` ni el código de producción.
+
+Esta corrida la lanzó `ejecutar.sh` (`registro/016-playwright-test-UC-004.txt` es su registro). El script sigue pendiente de hacer su commit con este cambio.
+
+Siguiente: /coverage-check UC-004
+
+SesiÃ³n: 4e0e081a-54c0-4040-b827-5877558414ed
