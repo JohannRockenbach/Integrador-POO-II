@@ -1,0 +1,43 @@
+Comando: /playwright-test UC-004
+Modelo: sonnet
+Inicio: 2026-12-06 11:52:32
+Fin: 2026-12-06 11:54:42  cÃ³digo de salida: 0
+
+[Skill] 
+[Glob] docs/use_cases/UC-004*.md
+[Glob] src/test/java/**/*.java
+[Glob] docs/**/adr/*.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-004-consultar-inscriptos.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC003CancelarUnaInscripcionIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosTest.java
+Ahora la plantilla y el controlador reales para ajustar los localizadores.
+
+[Glob] src/main/**/consultar/*
+[Grep] /talleres
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\consultar\inscriptos.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\layout\marco.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\ConsultaController.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosIT.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosIT.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC004ConsultarInscriptosIT.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw -q verify 2>&1 | tail -60
+Salida truncada por el ruido de logs; confirmo el resultado en los reportes.
+
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && grep -h "Tests run" target/failsafe-reports/*.txt target/surefire-reports/*.txt
+Creé `UC004ConsultarInscriptosIT` y `./mvnw verify` pasa con todas las clases juntas: 0 fallos en las 5 pruebas nuevas y en las existentes. Escribí la clase siguiendo el estilo de `UC003CancelarUnaInscripcionIT`, con los localizadores por rol o etiqueta. El caso de uso está `Approved`, así que no hubo que preguntar nada.
+
+La clase está en `src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java` y tiene estas pruebas:
+
+- **Flujo principal (BR-001, BR-002):** abre `/talleres` y ve los talleres sin resultados. Elige "Cerámica" y ve nombre y documento de sus inscriptos vigentes, sin los de otro taller. Comprueba que el recuento de inscripciones no cambia.
+- **BR-001:** una inscripción cancelada no aparece en la tabla.
+- **A1:** un taller sin inscripciones y otro con solo canceladas muestran "El taller no tiene inscriptos vigentes." y ninguna tabla.
+- **A2:** el bedel no elige taller, va a Inicio y vuelve por el menú. No hay resultados y los datos quedan iguales.
+- **A2, taller inexistente:** `?tallerId=999999` redirige a `/talleres` sin resultados.
+
+Cada prueba crea sus propios datos y limpia con `inscripcionRepository.deleteAll()` y después `tallerRepository.deleteAll()`.
+
+No toqué el `pom.xml` ni el `**Status:**`. En `git status` sigue como no rastreado `registro/013-playwright-test-UC-004.txt`, que ya estaba antes de empezar. No hice commit, porque mis notas dicen que te pregunte antes.
+
+Siguiente: /coverage-check UC-004
+
+SesiÃ³n: 8a159ce9-34d1-4a96-8b2d-6dd16d386ee6
