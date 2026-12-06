@@ -10,6 +10,7 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -103,7 +104,7 @@ class UC002InscribirUnParticipanteIT {
         assertThat(pagina.getByLabel("Nombre")).hasValue("");
         assertThat(pagina.getByLabel("Documento")).hasValue("");
 
-        var inscripciones = inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, Inscripcion.VIGENTE);
+        var inscripciones = inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, EstadoInscripcion.VIGENTE);
         assertThat(inscripciones).hasSize(1);
         assertThat(inscripciones.get(0).getNombre()).isEqualTo("Ana Pérez");
         assertThat(inscripciones.get(0).getDocumento()).isEqualTo("30111222");
@@ -157,7 +158,7 @@ class UC002InscribirUnParticipanteIT {
         confirmar();
 
         assertThat(pagina.getByText("El taller ya no tiene lugar.")).isVisible();
-        var inscripciones = inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, Inscripcion.VIGENTE);
+        var inscripciones = inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, EstadoInscripcion.VIGENTE);
         assertThat(inscripciones).hasSize(1);
         assertThat(inscripciones.get(0).getDocumento()).isEqualTo("30111222");
     }
@@ -176,7 +177,7 @@ class UC002InscribirUnParticipanteIT {
         confirmar();
 
         assertThat(pagina.getByText("La persona ya está inscripta en el taller.")).isVisible();
-        var inscripciones = inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, Inscripcion.VIGENTE);
+        var inscripciones = inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, EstadoInscripcion.VIGENTE);
         assertThat(inscripciones).hasSize(1);
         assertThat(inscripciones.get(0).getNombre()).isEqualTo("Ana Pérez");
     }

@@ -10,6 +10,7 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -105,10 +106,10 @@ class UC003CancelarUnaInscripcionIT {
 
         // La cancelada se conserva como constancia; la otra sigue vigente.
         assertThat(inscripcionRepository.count()).isEqualTo(2);
-        var vigentes = inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE);
+        var vigentes = inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE);
         assertThat(vigentes).hasSize(1);
         assertThat(vigentes.get(0).getDocumento()).isEqualTo("30333444");
-        var canceladas = inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA);
+        var canceladas = inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA);
         assertThat(canceladas).hasSize(1);
         assertThat(canceladas.get(0).getDocumento()).isEqualTo("30111222");
     }
@@ -152,7 +153,7 @@ class UC003CancelarUnaInscripcionIT {
         pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
         assertThat(pagina.getByText("Participante inscripto.")).isVisible();
 
-        var vigentes = inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE);
+        var vigentes = inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE);
         assertThat(vigentes).hasSize(1);
         assertThat(vigentes.get(0).getDocumento()).isEqualTo("30333444");
     }
@@ -179,8 +180,8 @@ class UC003CancelarUnaInscripcionIT {
         assertThat(pagina.getByText("La inscripción ya no está vigente.")).isVisible();
         assertThat(pagina.getByLabel("Inscripción")).not().containsText("Ana Pérez");
         assertThat(pagina.getByLabel("Inscripción")).containsText("Luis Gómez");
-        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA)).hasSize(1);
-        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE)).hasSize(1);
+        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA)).hasSize(1);
+        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE)).hasSize(1);
     }
 
     @Test
@@ -199,7 +200,7 @@ class UC003CancelarUnaInscripcionIT {
         assertThat(pagina.getByLabel("Inscripción")).containsText("Ana Pérez");
         assertThat(pagina.getByText("Inscripción cancelada.")).hasCount(0);
         assertThat(pagina.getByText("La inscripción ya no está vigente.")).hasCount(0);
-        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE)).hasSize(1);
-        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA)).isEmpty();
+        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE)).hasSize(1);
+        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA)).isEmpty();
     }
 }

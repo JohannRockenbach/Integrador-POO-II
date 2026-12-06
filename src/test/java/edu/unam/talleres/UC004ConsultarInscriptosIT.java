@@ -11,6 +11,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.SelectOption;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -178,8 +179,8 @@ class UC004ConsultarInscriptosIT {
         assertThat(pagina.getByText("Ana Pérez")).hasCount(0);
         assertThat(pagina.getByText(SIN_INSCRIPTOS)).hasCount(0);
         assertThat(tallerRepository.count()).isEqualTo(1);
-        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE)).hasSize(1);
-        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA)).hasSize(1);
+        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE)).hasSize(1);
+        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA)).hasSize(1);
     }
 
     @Test

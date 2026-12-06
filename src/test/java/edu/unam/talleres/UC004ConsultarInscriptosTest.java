@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -160,8 +161,8 @@ class UC004ConsultarInscriptosTest {
         assertThat(html).doesNotContain("Ana Pérez");
         assertThat(html).doesNotContain(SIN_INSCRIPTOS);
         assertThat(tallerRepository.count()).isEqualTo(1);
-        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE)).hasSize(1);
-        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA)).hasSize(1);
+        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE)).hasSize(1);
+        assertThat(inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA)).hasSize(1);
     }
 
     @Test

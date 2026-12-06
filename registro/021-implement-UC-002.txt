@@ -1,0 +1,91 @@
+Comando: /implement UC-002
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-06 19:12:24
+Fin: 2026-12-06 19:16:04  código de salida: 0
+
+Voy a leer primero el caso de uso, requisitos, glosario, ADR, modelo de entidades y el código existente antes de escribir nada.
+
+[bash] ls -la && echo "---DOCS---" && ls -R docs | head -100 && echo "---SRC---" && find src -type f | head -100 -> completed
+[bash] cat "docs/use_cases/UC-002-inscribir-un-participante.md" -> completed
+UC-002 ya tiene implementación. Leo la especificación, estado, requisitos y el código existente para reconciliar.
+
+[bash] cat docs/requirements.md; echo "===GLOSSARY==="; cat docs/glossary.md; echo "===PANTALLA==="; cat docs/pantalla.md -> completed
+[bash] for f in docs/adr/*.md; do echo "=== $f ==="; cat "$f"; echo; done -> completed
+[bash] cat docs/entity_model.md; echo "===MIGRATIONS==="; for f in src/main/resources/db/migration/*.sql; do echo "--- $f ---"; cat "$f"; done; echo "===PROPS==="; cat src/main/resources/application.properties; echo "===POM==="; cat pom.xml -> completed
+[bash] for f in src/main/java/edu/unam/talleres/modelo/*.java src/main/java/edu/unam/talleres/repositorio/*.java; do echo "=== $f ==="; cat "$f"; done -> completed
+[bash] for f in src/main/java/edu/unam/talleres/servicio/*.java; do echo "=== $f ==="; cat "$f"; done -> completed
+[bash] for f in src/main/java/edu/unam/talleres/controlador/*.java src/main/java/edu/unam/talleres/dto/*.java; do echo "=== $f ==="; cat "$f"; done -> completed
+[bash] for f in src/main/jte/layout/marco.jte src/main/jte/inscribir/formulario.jte src/main/jte/alta/formulario.jte src/main/jte/cancelar/formulario.jte src/main/jte/consultar/inscriptos.jte; do echo "=== $f ==="; cat "$f"; done; echo "===REF==="; cat .opencode/skills/implement/references/formulario.jte -> completed
+[bash] grep -rn "VIGENTE\|CANCELADA\|EstadoInscripcion\|countByTallerAndEstado\|existsByTallerAndDocumentoAndEstado\|findByTallerAndEstado\|findByEstado" src/test src/main | sort -> completed
+[bash] grep -rn "getEstado\|estado\b\|estado(" src/test | sort | head -60; echo "===UC002 TEST==="; cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java; echo "===UC002 IT==="; cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+El caso ya está implementado, pero hay ADR vigentes que el código de UC-002 todavía no cumple: ADR-007 (estado como enum). ADR-008 ya está aplicado. Verifico el estado del repo y leo los archivos que voy a tocar.
+
+[bash] git status --short; echo "---BRANCH---"; git branch --show-current; echo "---LOG---"; git log --oneline -5 -> completed
+[bash] cat "registro/021-implement-UC-002.txt"; echo "---LS REGISTRO---"; ls -la registro -> completed
+La historia confirma el objetivo: el último commit es ADR-007 y UC-002 aún usa `String` para `estado`. Aplico ADR-007 (enum) en la entidad, repositorio, servicios y referencias de prueba, sin tocar reglas ni comportamiento.
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/InscripcionService.java -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/EstadoInscripcion.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/CancelacionService.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/CancelacionService.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/CancelacionService.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/ConsultaService.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/ConsultaService.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/ConsultaService.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/InscripcionService.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/InscripcionService.java -> completed
+[bash] for f in src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java; do echo "=== $f ==="; grep -n "import edu.unam.talleres.modelo" "$f"; done -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java -> completed
+[bash] grep -rn "Inscripcion\.VIGENTE\|Inscripcion\.CANCELADA\|String estado\|getEstado" src/main src/test || echo "sin restos"; echo "---"; grep -rn "EstadoInscripcion" src/main src/test | sort -> completed
+Enum aplicado y sin referencias de texto sueltas. Compilo el módulo incluyendo pruebas para verificar que los tipos y las plantillas JTE cierran.
+
+[bash] ./mvnw -q test-compile 2>&1 | tail -40; echo "EXIT=${PIPESTATUS[0]}" -> completed
+Compila. Ejecuto la prueba de UC-002 para confirmar que el mapeo enum→VARCHAR valida contra Flyway y que el flujo sigue igual.
+
+[bash] ./mvnw -q -Dtest=UC002InscribirUnParticipanteTest test 2>&1 | tail -40; echo "EXIT=${PIPESTATUS[0]}" -> completed
+[engram_mem_current_project]  -> completed
+Reconcilié UC-002 con las ADR vigentes. El caso ya estaba implementado y su `**Status:** Approved` no se tocó.
+
+**Qué cambié (ADR-007)**
+- Nueva entidad de dominio `EstadoInscripcion` (`VIGENTE`, `CANCELADA`) en `modelo`.
+- `Inscripcion.estado` pasó de `String` a `EstadoInscripcion` con `@Enumerated(EnumType.STRING)`; se eliminaron las constantes de texto. La columna sigue siendo `VARCHAR(20)` y no hay migración.
+- `InscripcionRepository` y los servicios (`InscripcionService`, `CancelacionService`, `ConsultaService`) ahora consultan y comparan con el enum.
+- Ajusté únicamente las referencias de las pruebas existentes a `EstadoInscripcion` para que el módulo siga compilando.
+
+ADR-005 (paquetes por capa) y ADR-008 (traducción de concurrencia en el servicio) ya estaban aplicadas en UC-002. No cambié reglas, mensajes, rutas ni comportamiento. No abrí huecos nuevos.
+
+**Verificación**
+- `./mvnw -q test-compile` → OK.
+- `./mvnw -q -Dtest=UC002InscribirUnParticipanteTest test` → OK, incluyendo la validación de esquema con Flyway/H2.
+
+Risk: none (el tipo Java cambió, el formato persistido y el esquema no).
+
+Siguiente: `/spring-boot-test UC-002`
+
+Sesión: ses_db295a353ffeBXnmCRbRlN23Ou

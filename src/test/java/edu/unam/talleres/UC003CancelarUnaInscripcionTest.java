@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -65,11 +66,11 @@ class UC003CancelarUnaInscripcionTest {
     }
 
     private List<Inscripcion> vigentes() {
-        return inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.VIGENTE);
+        return inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE);
     }
 
     private List<Inscripcion> canceladas() {
-        return inscripcionRepository.findByEstadoOrderByIdAsc(Inscripcion.CANCELADA);
+        return inscripcionRepository.findByEstadoOrderByIdAsc(EstadoInscripcion.CANCELADA);
     }
 
     @Test
@@ -151,7 +152,7 @@ class UC003CancelarUnaInscripcionTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/inscripciones/nueva"));
 
-        assertThat(inscripcionRepository.countByTallerAndEstado(taller, Inscripcion.VIGENTE)).isEqualTo(1);
+        assertThat(inscripcionRepository.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE)).isEqualTo(1);
         assertThat(vigentes()).extracting(Inscripcion::getDocumento).containsExactly("30333444");
     }
 

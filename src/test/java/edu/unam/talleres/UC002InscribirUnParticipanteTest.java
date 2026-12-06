@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -55,7 +56,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     private List<Inscripcion> vigentes(Taller taller) {
-        return inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, Inscripcion.VIGENTE);
+        return inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, EstadoInscripcion.VIGENTE);
     }
 
     @Test
