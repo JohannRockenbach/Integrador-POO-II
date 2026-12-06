@@ -3,10 +3,12 @@ package edu.unam.talleres.servicio;
 import java.util.List;
 
 import edu.unam.talleres.dto.InscripcionOpcion;
+import edu.unam.talleres.modelo.ConflictoConcurrenciaException;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.InscripcionException;
 import edu.unam.talleres.repositorio.InscripcionRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,5 +47,11 @@ public class CancelacionService {
         inscripciones.save(inscripcion);
         // UC-003 BR-003: el lugar vuelve al cupo; la disponibilidad sale de contar
         // las vigentes, sin contador almacenado.
+        try {
+            // UC-003 A1: la versión del taller se comprueba aquí, dentro del método (ADR-008).
+            inscripciones.flush();
+        } catch (ObjectOptimisticLockingFailureException ex) {
+            throw new ConflictoConcurrenciaException("La inscripción ya no está vigente.");
+        }
     }
 }
