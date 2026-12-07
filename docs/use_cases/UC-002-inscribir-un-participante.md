@@ -13,12 +13,12 @@
 
 ## Preconditions
 
-- Existe al menos un taller abierto dado de alta por UC-001.
+- Existe al menos un taller con la inscripción abierta dado de alta por UC-001.
 
 ## Main Success Scenario
 
 1. El bedel solicita inscribir un participante.
-2. El sistema muestra los talleres abiertos.
+2. El sistema muestra solo los talleres con la inscripción abierta.
 3. El bedel elige el taller e ingresa el nombre y el documento del participante.
 4. El bedel confirma la inscripción.
 5. El sistema deja la inscripción en estado vigente y muestra la confirmación.
@@ -65,6 +65,14 @@
 1. El sistema descarta los datos ingresados.
 2. Use case ends.
 
+### A6: La inscripción al taller ya cerró
+
+**Trigger:** Al confirmar, el taller ya no tiene la inscripción abierta (step 4)  
+**Flow:**
+
+1. El sistema muestra un mensaje en español que indica que la inscripción al taller ya cerró.
+2. Use case ends.
+
 ## Postconditions
 
 ### Success Postconditions
@@ -94,3 +102,7 @@ La misma persona no queda dos veces vigente en el mismo taller. La persona se re
 ### BR-004: La inscripción nace vigente
 
 Toda inscripción creada queda en estado vigente.
+
+### BR-005: Inscripción hasta la fecha límite
+
+Se inscribe hasta la fecha límite de inscripción del taller, inclusive. Solo se ofrecen y aceptan talleres con la inscripción abierta: abiertos y con la fecha actual menor o igual que la fecha límite de inscripción.

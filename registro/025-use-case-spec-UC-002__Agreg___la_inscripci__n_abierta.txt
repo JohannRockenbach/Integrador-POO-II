@@ -1,0 +1,55 @@
+Comando: /use-case-spec UC-002. Agregá la inscripción abierta hasta la fecha límite. Usá los términos del glosario: fecha límite de inscripción e inscripción abierta. En el paso 2 el sistema ofrece solo los talleres con la inscripción abierta (abiertos y con la fecha actual menor o igual que la fecha límite de inscripción, inclusive). La precondición pasa a pedir al menos un taller con la inscripción abierta. Agregá el flujo alternativo A6: si al confirmar el taller ya no tiene la inscripción abierta, el sistema muestra un mensaje en español que indica que la inscripción al taller ya cerró y el caso termina sin inscribir. Agregá la regla de negocio BR-005 (se inscribe hasta la fecha límite inclusive). No cambies nada más del caso de uso ni otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-07 17:41:39
+Fin: 2026-12-07 17:42:08  código de salida: 0
+
+[Bash] ls docs/use_cases && cat docs/use_cases/UC-002-*.md && grep -n -i -B1 -A2 "inscripción abierta\|fecha límite" docs/glossary.md
+[Bash] python3 - <<'EOF'
+p='docs/use_cases/UC-002-inscribir-un-participante.md'
+s=open(p,encoding='utf-8').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,a
+    s=s.replace(a,b)
+r("- Existe al menos un taller abierto dado de alta por UC-001.","- Existe al menos un taller con la inscripción abierta dado de alta por UC-001.")
+r("2. El sistema muestra los talleres abiertos.","2. El sistema muestra solo los talleres con la inscripción abierta.")
+r("""## Postconditions""","""### A6: La inscripción al taller ya cerró
+
+**Trigger:** Al confirmar, el taller ya no tiene la inscripción abierta (step 4)  
+**Flow:**
+
+1. El sistema muestra un mensaje en español que indica que la inscripción al taller ya cerró.
+2. Use case ends.
+
+## Postconditions""")
+s=s.rstrip("\n")+"""
+
+### BR-005: Inscripción hasta la fecha límite
+
+Se inscribe hasta la fecha límite de inscripción del taller, inclusive. Solo se ofrecen y aceptan talleres abiertos con la fecha actual menor o igual que la fecha límite de inscripción.
+"""
+open(p,'w',encoding='utf-8').write(s)
+EOF
+python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-*.md; git status --short
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-inscribir-un-participante.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-inscribir-un-participante.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-inscribir-un-participante.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-inscribir-un-participante.md
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md
+Actualicé `docs/use_cases/UC-002-inscribir-un-participante.md`, que es el único archivo que toqué. No pude correr el validador (`validate_use_case.py --strict`) porque el comando necesita aprobación y no se concedió, así que el archivo no está validado. Lo podés correr así:
+
+`python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md`
+
+Cambios:
+- **Precondición:** ahora pide al menos un taller con la inscripción abierta.
+- **Paso 2:** el sistema muestra solo los talleres con la inscripción abierta.
+- **A6 (nuevo):** si al confirmar el taller ya no tiene la inscripción abierta (paso 4), el sistema muestra un mensaje en español que indica que la inscripción al taller ya cerró, y el caso termina sin inscribir.
+- **BR-005 (nuevo):** se inscribe hasta la fecha límite de inscripción, inclusive. Solo se ofrecen y aceptan talleres abiertos con la fecha actual menor o igual que esa fecha.
+
+Dejé A6 después de A5, así que el orden del documento sigue la numeración. Sus postcondiciones de falla ya cubren "no se crea ninguna inscripción", por eso no las modifiqué.
+
+Supuesto: puse el disparador de A6 en el paso 4 (confirmar), porque tu pedido dice "al confirmar". A2 y A3 usan el paso 5.
+
+Cuando el validador pase, podés pedir `/spec-review UC-002`.
+
+Sesión: 857199f5-749f-4245-b94b-c8f41b252811
