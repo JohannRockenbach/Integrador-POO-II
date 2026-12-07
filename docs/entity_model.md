@@ -15,7 +15,8 @@ Actividad de extensión con nombre, fecha y cupo que recibe inscripciones.
 |-----------|-------------|-----------|------------------|------------------|
 | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |
 | nombre | Nombre del taller | String | 100 | Not Null |
-| fecha | Fecha del taller | Date | - | Not Null |
+| fecha | Fecha de inicio del taller | Date | - | Not Null |
+| fechaLimiteInscripcion | Última fecha en que se admiten inscripciones (columna fecha_limite_inscripcion); cumple fecha de alta < fechaLimiteInscripcion <= fecha | Date | - | Not Null |
 | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |
 | version | Versión para bloqueo optimista | Long | 19 | Not Null |
 
@@ -31,4 +32,4 @@ Vínculo entre un participante y un taller, vigente hasta su cancelación.
 | documento | Documento que identifica al participante | String | 9 | Not Null |
 | estado | Vigencia de la inscripción | String | 20 | Not Null, Values: VIGENTE, CANCELADA |
 
-**Constraints:** La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA.
+**Constraints:** La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA. La fecha límite de inscripción de un taller no supera su fecha de inicio (fechaLimiteInscripcion <= fecha) y es posterior a la fecha de alta. Se inscribe hasta la fecha límite de inscripción inclusive. Migración: los talleres que ya existen al migrar toman como fecha límite de inscripción su propia fecha de inicio.

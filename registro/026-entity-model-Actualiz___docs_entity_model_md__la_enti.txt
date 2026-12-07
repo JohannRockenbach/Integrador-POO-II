@@ -1,0 +1,18 @@
+Comando: /entity-model Actualizá docs/entity_model.md: la entidad TALLER gana el atributo fechaLimiteInscripcion (Date, Not Null, columna fecha_limite_inscripcion), con la regla fecha de alta < fechaLimiteInscripcion <= fecha. Aclará que fecha es la fecha de inicio del taller. Agregá a los Constraints que la fecha límite no supera la fecha de inicio y que se inscribe hasta la fecha límite inclusive. Los talleres que ya existen al migrar toman como fecha límite su propia fecha de inicio; dejalo anotado. No cambies nada más del modelo ni otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-07 17:42:08
+Fin: 2026-12-07 17:42:28  código de salida: 0
+
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/entity_model.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/entity_model.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/entity_model.md
+Listo, actualicé `docs/entity_model.md`. No toqué nada más.
+
+- **TALLER:** agregué `fechaLimiteInscripcion` (Date, Not Null). La descripción incluye la columna `fecha_limite_inscripcion` y la regla fecha de alta < fechaLimiteInscripcion <= fecha. Además, `fecha` ahora dice "Fecha de inicio del taller".
+- **Constraints:** sumé que la fecha límite no supera la fecha de inicio y es posterior a la fecha de alta. También sumé que se inscribe hasta la fecha límite inclusive. Dejé anotado que los talleres existentes toman como fecha límite su propia fecha de inicio al migrar.
+
+Dos detalles:
+- La regla de "fecha de alta <" no se puede expresar en la columna Validation Rules, porque es un vocabulario cerrado. Por eso la dejé en la descripción y en los Constraints, y ahí queda declarada.
+- No corrí la validación del skill ni `spec-review`.
+
+Sesión: bd0669bf-733a-47ad-8d04-013c6199efb1
