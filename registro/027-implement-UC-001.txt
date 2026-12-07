@@ -1,0 +1,73 @@
+Comando: /implement UC-001
+Modelo: sonnet
+Inicio: 2026-12-07 19:53:52
+Fin: 2026-12-07 19:57:14  cÃ³digo de salida: 0
+
+El prompt llegó como `C:/Program Files/Git/implement UC-001`: Git Bash convirtió `/implement` en una ruta. Lo tomo como `/implement UC-001`. Antes reviso las notas guardadas y lanzo el skill.
+
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\skills-siempre-con-ejecutar-sh.md
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\commits-a-nombre-del-usuario.md
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\integrador-trabajo-por-issues.md
+[Skill] 
+[Bash] cat ejecutar.sh; echo "-----"; cat registro/027-implement-UC-001.txt; echo "-----"; git status --short; ls registro | tail -8; git ls-files | grep -v '^registro/' | grep -v '^\.claude/'
+Esta sesión es la que lanzó `ejecutar.sh` (corrida 027), así que ejecuto el skill acá y no commiteo: el commit lo hace el script al terminar.
+
+[Bash] cat docs/use_cases/UC-001-dar-de-alta-un-taller.md docs/entity_model.md docs/glossary.md docs/requirements.md
+[Bash] for f in docs/adr/*.md docs/pantalla.md; do echo "=================== $f"; cat "$f"; done
+[Bash] cd src/main; for f in java/edu/unam/talleres/TalleresApplication.java java/edu/unam/talleres/UseCase.java java/edu/unam/talleres/controlador/TallerController.java java/edu/unam/talleres/controlador/InicioController.java java/edu/unam/talleres/dto/FormularioAltaTaller.java java/edu/unam/talleres/dto/TallerOpcion.java java/edu/unam/talleres/modelo/*.java java/edu/unam/talleres/repositorio/*.java java/edu/unam/talleres/servicio/*.java jte/alta/formulario.jte jte/layout/marco.jte resources/application.properties resources/db/migration/*.sql; do echo "=================== $f"; cat "$f"; done
+[Bash] cat pom.xml; cd src/test/java/edu/unam/talleres; grep -rnE "new Taller\(|FormularioAltaTaller|\.crear\(|\.alta\(|darDeAlta|INSERT INTO|insert into|fecha" --include=*.java . | head -120; cat UC001DarDeAltaUnTallerTest.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && cat docs/adr/*.md docs/pantalla.md
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/src/main" && cat java/edu/unam/talleres/TalleresApplication.java java/edu/unam/talleres/controlador/TallerController.java java/edu/unam/talleres/dto/FormularioAltaTaller.java java/edu/unam/talleres/modelo/Taller.java java/edu/unam/talleres/modelo/TallerException.java java/edu/unam/talleres/servicio/TallerService.java java/edu/unam/talleres/servicio/InscripcionService.java java/edu/unam/talleres/servicio/InscripcionTransaccional.java java/edu/unam/talleres/repositorio/TallerRepository.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/src" && cat main/jte/alta/formulario.jte main/jte/layout/marco.jte main/resources/application.properties main/resources/db/migration/V001__create_taller_table.sql main/resources/db/migration/V002__create_inscripcion_table.sql test/java/edu/unam/talleres/ArquitecturaTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\TallerService.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\TallerController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\dto\FormularioAltaTaller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\alta\formulario.jte
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\resources\db\migration\V003__add_fecha_limite_inscripcion_to_taller.sql
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\ConfiguracionReloj.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\TallerService.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\TallerController.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\TallerController.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\dto\FormularioAltaTaller.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\alta\formulario.jte
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw -q -B clean package -Dmaven.test.skip=true 2>&1 | tail -30; echo "package exit: ${PIPESTATUS[0]}"; ./mvnw -q -B test-compile 2>&1 | grep ERROR | head -50
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw -q -B clean package -Dmaven.test.skip=true
+El código principal compila. Ahora compruebo la compilación de las pruebas, que todavía usan el constructor anterior de `Taller`.
+
+[Bash] ./mvnw -q -B test-compile 2>&1 | grep ERROR | head -40
+[Bash] ./mvnw -q -B clean package -Dmaven.test.skip=true && ls target/*.jar
+[Bash] java -jar target/talleres-0.0.1-SNAPSHOT.jar --server.port=8765
+Levantar la aplicación requiere una aprobación que esta sesión no interactiva no puede dar, así que no la ejecuto por otra vía y lo informo como no verificado. Cierro revisando qué cambió.
+
+[Bash] git status --short && git diff --stat
+Implementé la fecha límite de inscripción en el alta de taller (UC-001). El código principal y las plantillas compilan, pero **las pruebas ya no compilan** y no llegué a ejecutar la aplicación.
+
+**Cambios**
+- **Migración:** `V003` agrega `fecha_limite_inscripcion`. Los talleres existentes toman su fecha de inicio, y la base impide que el límite la supere.
+- **Regla:** `Taller` exige fecha de alta < fecha límite de inscripción <= fecha de inicio, con un mensaje que dice qué fecha es inválida.
+- **Reloj:** agregué `ConfiguracionReloj` (ADR-010). `TallerService` le pasa la fecha de alta a la entidad.
+- **Pantalla:** hay un campo nuevo, "Fecha límite de inscripción", y "Fecha" pasa a llamarse "Fecha de inicio". Los mensajes de error usan esos nombres.
+
+**Sin verificar**
+- **Compilación de pruebas:** falla porque usan el constructor anterior de `Taller`. Afecta a `TallerTest`, `InscripcionTest`, `ConcurrenciaInscripcionTest` y a las `Test` e `IT` de UC-002, UC-003 (`IT` incluida) y UC-004.
+- **Pruebas de UC-001:** compilan, pero siguen sin el campo nuevo y con los mensajes y rótulos viejos, así que hay que actualizarlas.
+- **Ejecución:** arrancar el jar requería una aprobación, así que la migración y el formulario no se probaron en marcha.
+
+**Pendiente de la especificación**
+- **UC-001, poscondiciones:** dice que "el taller registra como fecha de alta la fecha actual", pero ADR-010 y `docs/entity_model.md` dicen que no se guarda. Seguí la ADR: se usa solo para validar. Conviene corregir la frase con `/use-case-spec UC-001`.
+- **FR-001:** todavía dice "nombre, fecha y cupo", sin la fecha límite.
+- **UC-002:** todavía permite inscribir después de la fecha límite; eso entra al correr `implement UC-002`.
+
+**Siguiente:** `/spring-boot-test UC-001`. Como los errores de compilación alcanzan a otros casos, conviene pedirlo así:
+
+```bash
+./ejecutar.sh spring-boot-test "UC-001. Adaptá además las llamadas al constructor de Taller en las demás pruebas (Test e IT), sin cambiar lo que verifican."
+```
+
+Después corré `./ejecutar.sh playwright-test UC-001`. No hice ningún commit: lo hace `ejecutar.sh` al terminar, y el mensaje probablemente salga como `C:/Program Files/Git/implement UC-001`, para reescribirlo después.
+
+SesiÃ³n: 000e525a-3f98-4c8a-b051-a73bcb57588b

@@ -34,7 +34,7 @@ public class TallerController {
         Object mensaje = model.getAttribute("mensaje");
         FormularioAltaTaller formulario = FormularioAltaTaller.vacio();
         if (mensaje != null) {
-            formulario = new FormularioAltaTaller("", "", "", null, mensaje.toString());
+            formulario = new FormularioAltaTaller("", "", "", "", null, mensaje.toString());
         }
         model.addAttribute("formulario", formulario);
         return "alta/formulario";
@@ -42,22 +42,25 @@ public class TallerController {
 
     @PostMapping
     public String confirmar(@RequestParam String nombre, @RequestParam String fecha,
-            @RequestParam String cupo, Model model, RedirectAttributes redirect) {
+            @RequestParam String fechaLimiteInscripcion, @RequestParam String cupo, Model model,
+            RedirectAttributes redirect) {
         try {
-            talleres.darDeAlta(nombre, fecha(fecha), cupo(cupo));
+            talleres.darDeAlta(nombre, fecha(fecha, "La fecha de inicio"),
+                    fecha(fechaLimiteInscripcion, "La fecha límite de inscripción"), cupo(cupo));
             redirect.addFlashAttribute("mensaje", "Taller dado de alta.");
             return "redirect:/talleres/nuevo";
         } catch (TallerException ex) {
-            model.addAttribute("formulario", FormularioAltaTaller.conError(nombre, fecha, cupo, ex.getMessage()));
+            model.addAttribute("formulario",
+                    FormularioAltaTaller.conError(nombre, fecha, fechaLimiteInscripcion, cupo, ex.getMessage()));
             return "alta/formulario";
         }
     }
 
-    private LocalDate fecha(String texto) {
+    private LocalDate fecha(String texto, String dato) {
         try {
             return LocalDate.parse(texto.strip(), FORMATO_FECHA);
         } catch (DateTimeParseException ex) {
-            throw new TallerException("La fecha se carga con formato dd/mm/aaaa.");
+            throw new TallerException(dato + " se carga con formato dd/mm/aaaa.");
         }
     }
 

@@ -24,6 +24,9 @@ public class Taller {
     @Column(nullable = false)
     private LocalDate fecha;
 
+    @Column(nullable = false)
+    private LocalDate fechaLimiteInscripcion;
+
     private int cupo;
 
     @Version
@@ -33,16 +36,27 @@ public class Taller {
     }
 
     // UC-001 BR-003: el taller nace abierto; no existe otro estado.
-    public Taller(String nombre, LocalDate fecha, int cupo) {
-        // UC-001 BR-001: el nombre, la fecha y el cupo son obligatorios.
+    public Taller(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,
+            LocalDate fechaDeAlta) {
+        // UC-001 BR-001: el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo son obligatorios.
         if (nombre == null || nombre.isBlank()) {
             throw new TallerException("El nombre es obligatorio.");
         }
         if (fecha == null) {
-            throw new TallerException("La fecha es obligatoria.");
+            throw new TallerException("La fecha de inicio es obligatoria.");
         }
-        if (!fecha.isAfter(LocalDate.now())) {
-            throw new TallerException("La fecha debe ser posterior a la fecha actual.");
+        if (fechaLimiteInscripcion == null) {
+            throw new TallerException("La fecha límite de inscripción es obligatoria.");
+        }
+        // UC-001 BR-001: fecha de alta < fecha límite de inscripción <= fecha de inicio.
+        if (!fecha.isAfter(fechaDeAlta)) {
+            throw new TallerException("La fecha de inicio debe ser posterior a la fecha de alta.");
+        }
+        if (!fechaLimiteInscripcion.isAfter(fechaDeAlta)) {
+            throw new TallerException("La fecha límite de inscripción debe ser posterior a la fecha de alta.");
+        }
+        if (fechaLimiteInscripcion.isAfter(fecha)) {
+            throw new TallerException("La fecha límite de inscripción no puede ser posterior a la fecha de inicio.");
         }
         // UC-001 BR-002: el cupo es un entero mayor que cero y menor o igual a cien.
         if (cupo < 1 || cupo > 100) {
@@ -50,6 +64,7 @@ public class Taller {
         }
         this.nombre = nombre.strip();
         this.fecha = fecha;
+        this.fechaLimiteInscripcion = fechaLimiteInscripcion;
         this.cupo = cupo;
     }
 
