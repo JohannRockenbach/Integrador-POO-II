@@ -1,0 +1,48 @@
+Comando: /use-case-spec UC-001. Agregá la fecha límite de inscripción al alta de taller. Usá los términos del glosario: fecha de inicio (el atributo fecha), fecha de alta (la fecha actual del sistema, no se ingresa) y fecha límite de inscripción. El bedel ingresa nombre, fecha de inicio, fecha límite de inscripción y cupo, con fechas en formato dd/mm/aaaa. Reglas: la fecha límite es obligatoria y debe cumplir fecha de alta < fecha límite <= fecha de inicio; si no, se aplica el flujo alternativo A1 con un mensaje en español que indica qué fecha es inválida y sin perder los datos. Actualizá BR-001 y las poscondiciones, y no cambies nada más del caso de uso ni otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-07 17:40:59
+Fin: 2026-12-07 17:41:39  código de salida: 0
+
+[Bash] cd docs && ls use_cases; cat use_cases/UC-001-*.md; grep -n -i -B1 -A1 "fecha" glossary.md
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-taller.md
+[Bash] ls /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Grep] fecha
+[Bash] grep -n -i "fecha" docs/glossary.md
+[Bash] f=docs/use_cases/UC-001-dar-de-alta-un-taller.md
+python3 - "$f" <<'E'
+import sys
+p=sys.argv[1];s=open(p,encoding='utf-8').read()
+r=[("formulario de alta con nombre, fecha y cupo.","formulario de alta con nombre, fecha de inicio, fecha límite de inscripción y cupo."),
+("ingresa el nombre, la fecha y el cupo del taller.","ingresa el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo del taller."),
+("en estado abierto con su nombre, fecha y cupo.","en estado abierto con su nombre, fecha de inicio, fecha límite de inscripción y cupo.\n- El taller registra como fecha de alta la fecha actual del sistema."),
+("El nombre, la fecha y el cupo son obligatorios para dar de alta un taller. La fecha debe ser posterior a la fecha actual y se carga con formato dd/mm/aaaa.","El nombre, la fecha de inicio, la fecha límite de inscripción y el cupo son obligatorios para dar de alta un taller. Las fechas se cargan con formato dd/mm/aaaa. La fecha de alta es la fecha actual del sistema y no se ingresa. Debe cumplirse fecha de alta < fecha límite de inscripción <= fecha de inicio; si no se cumple, el mensaje indica qué fecha es inválida.")]
+for a,b in r:
+    assert a in s; s=s.replace(a,b)
+open(p,'w',encoding='utf-8').write(s)
+E
+python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict $f; git diff --stat
+Estoy aplicando las ediciones a UC-001 con la herramienta Edit, porque el Bash compuesto necesita aprobación.
+
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-001-dar-de-alta-un-taller.md
+Actualicé `docs/use_cases/UC-001-dar-de-alta-un-taller.md`, pero no pude correr el validador (`validate_use_case.py --strict`). Ese comando pide aprobación y esta sesión no es interactiva. Corrélo vos antes de pasar el caso de uso a revisión.
+
+Cambios:
+- **Pasos 2 y 3:** el formulario y los datos que ingresa el bedel ahora son nombre, fecha de inicio, fecha límite de inscripción y cupo. Los toqué aunque pediste no cambiar nada más, porque sin eso el bedel no tiene dónde cargar la fecha límite.
+- **Poscondiciones de éxito:** el taller queda con su fecha límite de inscripción y registra como fecha de alta la fecha actual del sistema.
+- **BR-001:**
+  - Las tres campos de datos y el cupo son obligatorios.
+  - Las fechas van en formato dd/mm/aaaa.
+  - La fecha de alta no se ingresa.
+  - Debe cumplirse fecha de alta < fecha límite de inscripción <= fecha de inicio.
+  - Si no se cumple, el mensaje de A1 indica qué fecha es inválida.
+
+No toqué A1 porque ya cubre datos faltantes o inválidos, indica cuál es el dato y conserva lo ingresado. Tampoco toqué A2, BR-002, BR-003 ni los otros archivos.
+
+Dejé pasar una cosa que habría que arreglar aparte: la línea `**Requirements:**` sigue igual.
+
+Sesión: 0afa34c0-4b79-4c2a-b04e-440f145eadf2
