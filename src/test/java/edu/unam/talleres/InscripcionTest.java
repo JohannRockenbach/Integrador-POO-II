@@ -73,6 +73,41 @@ class InscripcionTest {
         assertThat(inscripcion.getDocumento()).isEqualTo("12345678");
     }
 
+    @UseCase(id = "UC-002", businessRules = { "BR-006" })
+    @Test
+    void aceptaUnNombreDe100CaracteresYUnDocumentoDe9() {
+        Inscripcion inscripcion = new Inscripcion(unTaller(), "a".repeat(100), "1".repeat(9));
+
+        assertThat(inscripcion.getNombre()).isEqualTo("a".repeat(100));
+        assertThat(inscripcion.getDocumento()).isEqualTo("1".repeat(9));
+    }
+
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-006" })
+    @Test
+    void rechazaElNombreDe101Caracteres() {
+        assertThatThrownBy(() -> new Inscripcion(unTaller(), "a".repeat(101), "12345678"))
+                .isInstanceOf(InscripcionException.class)
+                .hasMessage("El nombre admite hasta 100 caracteres.");
+    }
+
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-006" })
+    @Test
+    void rechazaElDocumentoDe10Caracteres() {
+        assertThatThrownBy(() -> new Inscripcion(unTaller(), "Ana Pérez", "1".repeat(10)))
+                .isInstanceOf(InscripcionException.class)
+                .hasMessage("El documento admite hasta 9 caracteres.");
+    }
+
+    @UseCase(id = "UC-002", businessRules = { "BR-006" })
+    @Test
+    void losEspaciosDeLosExtremosNoCuentanParaElLargo() {
+        Inscripcion inscripcion = new Inscripcion(unTaller(),
+                "  " + "a".repeat(100) + "  ", "  " + "1".repeat(9) + "  ");
+
+        assertThat(inscripcion.getNombre()).isEqualTo("a".repeat(100));
+        assertThat(inscripcion.getDocumento()).isEqualTo("1".repeat(9));
+    }
+
     @UseCase(id = "UC-003", businessRules = { "BR-001" })
     @Test
     void noSeCancelaDosVeces() {

@@ -1,0 +1,44 @@
+Comando: /spring-boot-test UC-002. Agregá solo las pruebas de BR-006 (flujo A1): unitarias en InscripcionTest con los casos borde 100 y 101 caracteres para el nombre y 9 y 10 para el documento, y con espacios en los extremos; y con MockMvc, que un documento 30.123.456 y un nombre de 101 caracteres muestran el mensaje, conservan los datos y no inscriben. No repitas las pruebas que ya existen.
+Modelo: sonnet
+Inicio: 2026-12-08 12:12:29
+Fin: 2026-12-08 12:14:28  código de salida: 0
+
+[Bash] cd "/c/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && git ls-files src docs && git status --short && cat docs/use_cases/UC-002-*.md
+[Glob] src/**/*.{java,jte,properties,sql}
+[Glob] docs/**/*.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\InscripcionTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\InscripcionTransaccional.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\InscripcionController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\inscribir\formulario.jte
+El caso está en `Approved`. Antes de escribir verifico que no haya pruebas de BR-006 ya hechas.
+
+[Grep] BR-006|admite hasta|30\.123\.456|repeat\(
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\InscripcionTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteTest.java
+[Bash] ./mvnw -q verify 2>&1 | tail -n 40; echo "exit=${PIPESTATUS[0]}"; grep -h "Tests run:" target/surefire-reports/*.txt target/failsafe-reports/*.txt
+[Bash] ./mvnw -q verify
+[Grep] Tests run:|BUILD|\[ERROR\]|FAIL
+[Grep] Tests run:
+[Bash] git status --short
+Agregué las 6 pruebas de BR-006 y `./mvnw verify` pasa: 100 pruebas con surefire y 27 `*IT` con failsafe, sin fallos ni omitidas.
+
+**`InscripcionTest`** (4 nuevas):
+- acepta un nombre de 100 caracteres y un documento de 9;
+- rechaza un nombre de 101 caracteres con "El nombre admite hasta 100 caracteres.";
+- rechaza un documento de 10 caracteres con "El documento admite hasta 9 caracteres.";
+- acepta 100 y 9 caracteres con espacios en los extremos y guarda los datos sin ellos.
+
+**`UC002InscribirUnParticipanteTest`** (2 nuevas, con MockMvc):
+- el documento `30.123.456`, que tiene 10 caracteres;
+- un nombre de 101 caracteres.
+
+Las dos verifican que vuelve el formulario con el mensaje, que se conservan el taller elegido, el nombre y el documento, y que no se crea ninguna inscripción.
+
+No repetí pruebas existentes ni toqué código de producción o `**Status:**`. No hice ningún commit.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: c0c2dbfa-0ccb-4eb6-8bbe-3661ca845a01
