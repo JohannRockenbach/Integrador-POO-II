@@ -1,0 +1,52 @@
+Comando: /playwright-test UC-007 CubrÃ­ en el navegador el flujo principal con un taller en cada estado y A1. UsÃ¡ RelojFijo.
+Modelo: sonnet
+Inicio: 2026-12-08 20:20:08
+Fin: 2026-12-08 20:25:24  cÃ³digo de salida: 0
+
+[Skill] 
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\skills-siempre-con-ejecutar-sh.md
+[Glob] src/**/*
+[Glob] docs/**/*
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-007-consultar-el-resumen-de-talleres.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\inicio\principal.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\layout\marco.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\RelojFijo.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC007ConsultarElResumenDeTalleresTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC006EditarUnTallerIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\UseCase.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC007ConsultarElResumenDeTalleresIT.java
+[Bash] ./mvnw -B verify 2>&1 | grep -E "Tests run:|FAIL|ERROR|BUILD|Tests in error|UC007" | tail -60
+[Grep] expected to have text
+[Grep] text-transform|\.portada-tabla
+Corrí `./mvnw verify` con la prueba nueva: falla una porque no encuentra los encabezados de la tabla por rol. Estoy revisando los estilos para ver por qué.
+
+[Grep] portada|thead|\bth\b|display:|visibility
+[Grep] COLUMNHEADER|AriaRole\.(TABLE|ROW|CELL)|"th"|thead
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC007ConsultarElResumenDeTalleresIT.java
+[Bash] ./mvnw -B verify -Dtest=NINGUNA -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=UC007ConsultarElResumenDeTalleresIT 2>&1 | sed -n '/^DEPURAR/,/^FIN/p'
+[Bash] ./mvnw -B verify -Dtest=NINGUNA -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=UC007ConsultarElResumenDeTalleresIT 2>&1 | grep -A60 "^DEPURAR"
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC007ConsultarElResumenDeTalleresIT.java
+[Bash] ./mvnw -B verify 2>&1 | grep -E "Tests run:|FAIL|ERROR|BUILD" | grep -vE "Time elapsed.*Failures: 0, Errors: 0|INFO .*---" | tail -30
+[Bash] git status --short
+Creé `src/test/java/edu/unam/talleres/UC007ConsultarElResumenDeTalleresIT.java` con dos pruebas de navegador, ambas con `RelojFijo`. `./mvnw verify` pasa completo: 139 pruebas `*Test` y 38 `*IT`, sin fallos.
+
+- **Flujo principal:** hay un taller en cada estado (Cierra pronto, Abierto y Cerrado), dados de alta en otro orden que el de la tabla. Verifica:
+  - los indicadores (2 abiertos, 4 inscriptos vigentes, 1 próximo cierre);
+  - los encabezados y las tres filas, con su orden, fecha `dd/mm/aaaa` y cupo `vigentes / cupo`;
+  - que la consulta no cambia el taller vencido ni las inscripciones.
+- **A1:** sin talleres, los tres indicadores están en cero, aparece "Todavía no hay talleres cargados." y no hay tabla.
+
+El taller Cerrado de la prueba es uno con la fecha límite vencida. El caso de cierre por el bedel no se repite en el navegador; ya lo cubre la prueba con MockMvc.
+
+La primera corrida falló porque Playwright trata los encabezados de esta tabla como celdas comunes y no como encabezados de columna. Ajusté la prueba para leerlos desde la primera fila, sin tocar la plantilla.
+
+No hice commit.
+
+Siguiente: /coverage-check UC-007
+
+Dejé los dos avisos de diseño como estaban, sin arreglarlos ni suprimirlos:
+
+- **`flat-type-hierarchy` en `code.html` y `diseño front/code.html`:** no toqué ninguno de los dos archivos en esta tarea, que solo agregó la prueba de UC-007. Cambiar sus tamaños de letra o ignorar la regla queda fuera de lo que pediste.
+
+SesiÃ³n: c2ebcce5-c034-4998-a44c-e088a69295ee
