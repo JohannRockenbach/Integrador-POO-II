@@ -1,0 +1,73 @@
+Comando: /spring-boot-test UC-001
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 10:43:06
+Fin: 2026-12-08 10:47:58  código de salida: 0
+
+[skill]  -> completed
+I'll start by loading the skill and reading the use case specification.
+
+[bash] ls docs/use_cases/ 2>/dev/null | head -50; echo "---"; ls src/test/java/edu/unam/talleres/ 2>/dev/null -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ls src/main/java/edu/unam/talleres/*/ && echo "--- templates ---" && find src/main/jte -type f | sort && echo "--- test dirs ---" && find src/test -type f | sort -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/controlador/TallerController.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/TallerService.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && find src/main/java -name "UseCase.java" -o -name "*Config*.java" | sort && echo "--- props ---" && find src -name "application*.properties" -o -name "application*.yml" | sort && echo "--- repos ---" && cat src/main/java/edu/unam/talleres/repositorio/TallerRepository.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/alta/formulario.jte -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat src/main/java/edu/unam/talleres/UseCase.java src/main/java/edu/unam/talleres/ConfiguracionReloj.java src/main/resources/application.properties && echo "=== git ===" && git status --short && git log --oneline -5 -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && cat registro/029-spring-boot-test-UC-001.txt; echo "=== RelojFijo ==="; cat src/test/java/edu/unam/talleres/RelojFijo.java; echo "=== TallerTest head ==="; sed -n 1,60p src/test/java/edu/unam/talleres/TallerTest.java -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && sed -n 1,80p src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q -Dtest=UC001DarDeAltaUnTallerTest test 2>&1 | tail -40 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ls src/main/resources/db/migration && echo "=== taller table ===" && grep -A20 -i "create table taller" src/main/resources/db/migration/*.sql && echo "=== entity_model taller ===" && grep -n -i -A25 "TALLER" docs/entity_model.md | head -80 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && git show --stat 8964e3d && echo "=== UC002IT fecha usage ===" && grep -n "Fecha\|completar\|fechaLimite" src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionIT.java src/test/java/edu/unam/talleres/UC004ConsultarInscriptosIT.java | head -30 -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+Now I'll rewrite the stale test class to match the current spec (four fields + `fecha de alta < límite <= inicio`) and the project's `RelojFijo` convention.
+
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q -Dtest=UC001DarDeAltaUnTallerTest test 2>&1 | tail -30 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && grep -E "tests=|failures=|errors=" target/surefire-reports/TEST-edu.unam.talleres.UC001DarDeAltaUnTallerTest.xml | head -3 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q test 2>&1 | grep -E "Tests run|ERROR|BUILD" | tail -20 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw test 2>&1 | grep -E "Tests run:|BUILD|\[ERROR\]" | tail -20 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw verify 2>&1 | grep -E "Tests run:|BUILD|ERROR\]   |\[ERROR\] Tests|FAILURE" | tail -40 -> completed
+[engram_mem_current_project]  -> completed
+Reescribí la prueba de UC-001. El archivo existente estaba desfasado: 7 de 8 métodos fallaban con 400 porque el POST no enviaba `fechaLimiteInscripcion` y esperaba mensajes que HU 26 cambió.
+
+## Qué quedó en `UC001DarDeAltaUnTallerTest`
+
+`Status: Approved`, así que no hubo bloqueo ni toqué esa línea.
+
+Convención seguida: `@SpringBootTest` + `@AutoConfigureMockMvc` + `@Import(RelojFijo.class)`, MockMvc contra el `@Controller`, verificación de persistencia con repositorios y `JdbcTemplate`.
+
+| Escenario / regla | Método |
+|---|---|
+| Flujo principal (pasos 1-5), 4 campos, fecha de alta no se ingresa, BR-003 | `daDeAltaElTallerAbiertoYConfirma` |
+| Bordes: límite == inicio, cupo 1 y 100 | `aceptaLosLimitesDeFechaYCupo` |
+| A1 · nombre vacío | `sinNombreMuestraMensajeYConservaLosDatos` |
+| A1 · fecha de inicio vacía | `sinFechaDeInicioMuestraMensajeYConservaLosDatos` |
+| A1 · fecha límite vacía | `sinFechaLimiteDeInscripcionMuestraMensajeYConservaLosDatos` |
+| A1 · inicio ≤ alta (hoy y ayer) | `conFechaDeInicioNoPosteriorAlAltaMuestraMensajeYConservaLosDatos` |
+| A1 · límite ≤ alta | `conFechaLimiteNoPosteriorAlAltaMuestraMensajeYConservaLosDatos` |
+| A1 · límite > inicio | `conFechaLimitePosteriorAlInicioMuestraMensajeYConservaLosDatos` |
+| A1 · formato distinto de dd/mm/aaaa en ambos campos | `conFechaEnOtroFormatoMuestraElMensajeDelCampo` |
+| A1 · cupo no numérico (BR-002) | `conCupoNoNumericoMuestraMensajeYConservaLosDatos` |
+| A1 · cupo 0/101/-3 (BR-002) | `conCupoFueraDeRangoMuestraMensajeYConservaLosDatos` |
+| A2 · abandono sin confirmar | `abandonarDescartaLosDatosYNoDaDeAltaNada` |
+
+Cada rama verifica el mensaje exacto, que volvió a `alta/formulario`, que conserva los cuatro datos ingresados y que no persiste ningún taller. El flujo principal verifica redirección, flash, `fecha`, `fecha_limite_inscripcion` y `cupo` en la base, y que el taller nace inscribible.
+
+## Verificación
+
+- `UC001DarDeAltaUnTallerTest`: **12/12 en verde** (antes: 7 fallas).
+- `./mvnw test`: **71/71 en verde**.
+- `./mvnw verify`: falla **solo** `UC001DarDeAltaUnTallerIT` con 8 errores. Es previo a este cambio y ajeno a este skill: `completar()` usa `getByLabel("Fecha")` y el formulario ahora tiene "Fecha de inicio" y "Fecha límite de inscripción" → violación de strict mode. HU 26 adaptó las demás pruebas pero no el IT de UC-001.
+- Observación: el POST sin el parámetro `fechaLimiteInscripcion` (ausente, no vacío) devuelve 400 sin mensaje en español; el formulario siempre lo envía, así que probé el caso real (vacío). Si querés cubrir la ausencia total, hay que cambiar el controlador a `defaultValue`.
+
+Risk: none (solo pruebas; no toca producción).
+
+Siguiente: `/playwright-test UC-001` para reconciliar el IT, y después `/coverage-check UC-001`.
+
+No guardé memoria: Engram resuelve dos claves para este repo (`integrador poo ii` e `integrador-poo-ii`). ¿Cuál uso?
+
+Sesión: ses_daa1b2ebfffeq9cA0qApcpN1u8
