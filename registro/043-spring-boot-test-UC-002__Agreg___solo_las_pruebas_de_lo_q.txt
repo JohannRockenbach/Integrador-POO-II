@@ -1,0 +1,108 @@
+Comando: /spring-boot-test UC-002. Agregá solo las pruebas de lo que cambió con el cierre de la inscripción (A6 y BR-005, ADR-011), usando RelojFijo: el listado no ofrece un taller cerrado aunque su fecha límite no haya vencido, y al confirmar sobre un taller cerrado se muestra que la inscripción al taller ya cerró y no se inscribe. No repitas las pruebas que ya existen.
+Modelo: sonnet
+Inicio: 2026-12-08 11:56:32
+Fin: 2026-12-08 11:58:59  código de salida: 0
+
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II"; cat docs/use_cases/UC-002-*.md; cat docs/adr/*011*.md; git ls-files src docs | cat
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/src"; cd test/java/edu/unam/talleres; cat UC002FechaLimiteTest.java UC002InscribirUnParticipanteTest.java RelojFijo.java; grep -n -i -B8 -A30 'cerr' UC005CerrarLaInscripcionDeUnTallerTest.java | head -250; cd ../../../../../main; cat java/edu/unam/talleres/controlador/InscripcionController.java java/edu/unam/talleres/servicio/Inscripcion{Service,Transaccional}.java java/edu/unam/talleres/modelo/Taller.java java/edu/unam/talleres/repositorio/TallerRepository.java jte/inscribir/formulario.jte
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/src/test/java/edu/unam/talleres"; cat UC002FechaLimiteTest.java UC002InscribirUnParticipanteTest.java RelojFijo.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/src"; cat main/java/edu/unam/talleres/controlador/InscripcionController.java main/java/edu/unam/talleres/servicio/InscripcionService.java main/java/edu/unam/talleres/servicio/InscripcionTransaccional.java main/java/edu/unam/talleres/modelo/Taller.java main/java/edu/unam/talleres/repositorio/TallerRepository.java main/jte/inscribir/formulario.jte; grep -rn -i 'inscribir\|ya cerr' test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerTest.java test/java/edu/unam/talleres/TallerTest.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/src/test/java/edu/unam/talleres"; sed -n 55,215p UC005CerrarLaInscripcionDeUnTallerTest.java; sed -n 135,150p TallerTest.java; sed -n 245,265p TallerTest.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && python - <<'EOF'
+p='src/test/java/edu/unam/talleres/UC002FechaLimiteTest.java'
+s=open(p,encoding='utf-8',newline='').read()
+nl='\r\n' if '\r\n' in s else '\n'
+s=s.replace('\r\n','\n')
+
+def rep(a,b):
+    global s
+    assert s.count(a)==1,a
+    s=s.replace(a,b)
+
+rep(''' * UC-002 BR-005 y A6: la fecha límite de inscripción, con el reloj fijo (ADR-010).
+''',''' * UC-002 BR-005 y A6: la inscripción abierta, que depende de la fecha límite y del
+ * estado del taller (ADR-011), con el reloj fijo (ADR-010).
+''')
+rep('''import edu.unam.talleres.modelo.EstadoInscripcion;
+''','''import edu.unam.talleres.modelo.EstadoInscripcion;
+import edu.unam.talleres.modelo.Inscripcion;
+''')
+rep('''    private String cuerpo(MvcResult resultado)''','''    private void cerrar(Taller taller) {
+        taller.cerrar(RelojFijo.HOY);
+        tallerRepository.save(taller);
+    }
+
+    private String cuerpo(MvcResult resultado)''')
+
+s=s.rstrip()
+assert s.endswith('}')
+s=s[:-1]+'''
+    @Test
+    @UseCase(id = "UC-002", businessRules = { "BR-005" })
+    void elListadoNoOfreceUnTallerCerradoAunqueNoHayaVencidoLaFechaLimite() throws Exception {
+        tallerConFechaLimite("Taller Sin Cerrar", RelojFijo.HOY.plusDays(3));
+        cerrar(tallerConFechaLimite("Taller Cerrado Antes", RelojFijo.HOY.plusDays(3)));
+        cerrar(tallerConFechaLimite("Taller Cerrado En El Limite", RelojFijo.HOY));
+
+        MvcResult resultado = mvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andReturn();
+
+        assertThat(cuerpo(resultado))
+                .contains("Taller Sin Cerrar")
+                .doesNotContain("Taller Cerrado Antes", "Taller Cerrado En El Limite");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: La inscripción al taller ya cerró", businessRules = { "BR-005" })
+    void siElBedelCerroElTallerAlConfirmarMuestraMensajeYNoInscribe() throws Exception {
+        Taller taller = tallerConFechaLimite("Cerámica", RelojFijo.HOY.plusDays(3));
+        inscripcionRepository.save(new Inscripcion(taller, "Luis Gómez", "30333444"));
+        // El taller se cierra después de ofrecido y antes de la confirmación.
+        cerrar(taller);
+
+        MvcResult resultado = mvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", "Ana Pérez")
+                .param("documento", "30111222"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andReturn();
+
+        assertThat(cuerpo(resultado)).contains("La inscripción al taller ya cerró.");
+        assertThat(inscripcionRepository.findByTallerAndEstadoOrderByIdAsc(taller, EstadoInscripcion.VIGENTE))
+                .extracting(Inscripcion::getDocumento)
+                .containsExactly("30333444");
+        assertThat(inscripcionRepository.count()).isEqualTo(1);
+    }
+}
+'''
+open(p,'w',encoding='utf-8',newline='').write(s.replace('\n',nl))
+EOF
+./mvnw -q verify 2>&1 | tail -40; echo "exit=${PIPESTATUS[0]}"; git status --short; grep -h -E 'Tests run|tests=' target/surefire-reports/*UC002FechaLimiteTest.txt; cat target/surefire-reports/*.txt target/failsafe-reports/*.txt | grep 'Tests run:'
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002FechaLimiteTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002FechaLimiteTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002FechaLimiteTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002FechaLimiteTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002FechaLimiteTest.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw verify > /tmp/verify.log 2>&1; echo "exit=$?"; grep -E 'Tests run:|BUILD|ERROR|FAIL' /tmp/verify.log | tail -40; git status --short
+[PowerShell] Set-Location -LiteralPath "C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II"; $log = .\mvnw.cmd verify; "exit=$LASTEXITCODE"; $log | Where-Object { $_ -match 'Tests run:|BUILD|ERROR|FAIL' } | Select-Object -Last 40
+[Bash] "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/mvnw" -f "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/pom.xml" verify
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw verify
+[Grep] Tests run:|BUILD|\[ERROR\]|Tests in error|FAIL
+Agregué las dos pruebas en `src/test/java/edu/unam/talleres/UC002FechaLimiteTest.java`, y `./mvnw verify` pasa con todas las clases juntas: 93 pruebas `*Test` y 21 `*IT`, sin fallos.
+
+| Prueba | Qué verifica |
+|---|---|
+| `elListadoNoOfreceUnTallerCerradoAunqueNoHayaVencidoLaFechaLimite` (BR-005) | El listado no ofrece los talleres cerrados, ni con la fecha límite futura ni con la fecha límite de hoy. El taller sin cerrar sí aparece. |
+| `siElBedelCerroElTallerAlConfirmarMuestraMensajeYNoInscribe` (A6, BR-005) | Al confirmar sobre un taller cerrado se muestra "La inscripción al taller ya cerró." y no se inscribe. La inscripción que ya existía sigue vigente. |
+
+Las dos usan `RelojFijo` y cierran el taller con `cerrar()`, sin mocks. No toqué el código de la aplicación ni la línea `**Status:**`, y no hice commit.
+
+- **Solapamiento:** `elTallerCerradoNoRecibeInscripcionesNiVuelveAAbrirse`, en las pruebas de UC-005, ya comprueba el listado y el rechazo para UC-005 BR-004. Agregué las dos igual porque UC-002 no tenía ninguna prueba del cierre por el bedel para A6 y BR-005.
+- **Detalle anterior a este cambio:** en `TallerTest.java`, una prueba usa `scenario = "A6: La inscripción ya cerró"`, pero el encabezado de la especificación es "A6: La inscripción al taller ya cerró". La auditoría de cobertura podría no asociarla. No la modifiqué.
+
+Siguiente: `/coverage-check UC-002`
+
+Sesión: f1d3ab0d-b245-4a8b-8493-914dee12fad7
