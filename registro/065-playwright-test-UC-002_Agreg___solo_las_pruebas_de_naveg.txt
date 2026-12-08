@@ -1,0 +1,31 @@
+Comando: /playwright-test UC-002 AgregÃ¡ solo las pruebas de navegador de BR-007 y BR-008: un documento con letras muestra el mensaje del flujo A1 y conserva los datos, y un participante escrito en minÃºsculas se ve con mayÃºscula inicial en la pantalla de cancelar una inscripciÃ³n. No repitas las pruebas que ya existen.
+Modelo: sonnet
+Inicio: 2026-12-08 19:23:16
+Fin: 2026-12-08 19:25:16  cÃ³digo de salida: 0
+
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-participante.md
+[Glob] src/test/java/**/*.java
+[Glob] docs/**/*.md
+[Glob] src/main/**/*.{java,jte,properties}
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC003CancelarUnaInscripcionIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\inscribir\formulario.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\cancelar\formulario.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+El caso está en `Approved` y las pruebas de navegador existentes no cubren BR-007 ni BR-008. Agrego las dos a `UC002InscribirUnParticipanteIT`.
+
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteIT.java
+[Bash] ./mvnw -B verify 2>&1 | grep -E "Tests run:|FAIL|ERROR|BUILD" | tail -n 50
+Agregué las dos pruebas de navegador a `UC002InscribirUnParticipanteIT`, y `./mvnw verify` pasa completo: 125 pruebas unitarias y de MockMvc, y 36 de navegador, sin fallas.
+
+- **`conLetrasEnElDocumentoMuestraMensajeYConservaLosDatos` (BR-007, flujo A1):** con el documento `30ABC222` se ve "El documento admite solo números, entre 7 y 9 dígitos.". Se conservan el taller elegido, el nombre y el documento, y no se inscribe a nadie.
+- **`elNombreEnMinusculasSeVeConMayusculaInicialAlCancelar` (BR-008):** se inscribe `ana pérez`, y en la pantalla de cancelar una inscripción aparece como `Cerámica - Ana Pérez - 30111222`.
+
+No hice commit. Si querés, lo hago a tu nombre.
+
+Siguiente: /coverage-check UC-002
+
+Sobre el aviso de diseño en `code.html` (jerarquía tipográfica plana): no corregí ni suprimí nada, lo dejo como está. En esta tarea no toqué ese archivo, solo `UC002InscribirUnParticipanteIT.java`; el aviso no tiene autoría conocida y cambiar el diseño queda fuera de lo que pediste.
+
+SesiÃ³n: 1acbe271-2469-4f81-af9a-984974251257

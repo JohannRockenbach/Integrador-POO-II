@@ -147,6 +147,39 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-007" })
+    void conLetrasEnElDocumentoMuestraMensajeYConservaLosDatos() {
+        taller("Cerámica", 5);
+        Taller elegido = taller("Telar", 5);
+
+        abrirFormulario();
+        pagina.getByLabel("Taller").selectOption("Telar");
+        completar("Ana Pérez", "30ABC222");
+        confirmar();
+
+        assertThat(pagina.getByText("El documento admite solo números, entre 7 y 9 dígitos.")).isVisible();
+        assertThat(pagina.getByLabel("Taller")).hasValue(elegido.getId().toString());
+        assertThat(pagina.getByLabel("Nombre")).hasValue("Ana Pérez");
+        assertThat(pagina.getByLabel("Documento")).hasValue("30ABC222");
+        assertThat(inscripcionRepository.count()).isZero();
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = { "BR-008" })
+    void elNombreEnMinusculasSeVeConMayusculaInicialAlCancelar() {
+        taller("Cerámica", 5);
+
+        abrirFormulario();
+        completar("ana pérez", "30111222");
+        confirmar();
+        assertThat(pagina.getByText("Participante inscripto.")).isVisible();
+
+        pagina.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Cancelar una inscripción")).click();
+
+        assertThat(pagina.getByLabel("Inscripción")).containsText("Cerámica - Ana Pérez - 30111222");
+    }
+
+    @Test
     @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = { "BR-002" })
     void conCupoCompletoMuestraMensajeYNoInscribe() {
         Taller taller = taller("Cerámica", 1);
