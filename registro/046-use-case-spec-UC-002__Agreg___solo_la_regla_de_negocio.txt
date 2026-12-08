@@ -1,0 +1,35 @@
+Comando: /use-case-spec UC-002. Agregá solo la regla de negocio BR-006 sobre el largo de los datos, según docs/entity_model.md: el nombre del participante admite hasta 100 caracteres y el documento hasta 9, sin contar los espacios de los extremos. Un dato que supera su máximo es inválido y se aplica el flujo alternativo A1, con un mensaje en español que indica cuál es y sin perder los datos. No agregues reglas sobre el formato del documento y no cambies nada más del caso de uso ni otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-08 12:10:25
+Fin: 2026-12-08 12:10:57  código de salida: 0
+
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases.puml
+[Glob] docs/**/*.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\entity_model.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\glossary.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\requirements.md
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md || python .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md; echo "exit=$?"; git status --short; git diff --stat; ls docs/use_cases
+The compound command needed approval, so I'll run the skill's validator on its own.
+
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md
+[Bash] git status --short
+Agregué **BR-006: Largo de los datos** al final de `docs/use_cases/UC-002-inscribir-un-participante.md`:
+
+> El nombre del participante admite hasta 100 caracteres y el documento hasta 9, sin contar los espacios de los extremos. Un dato que supera su máximo es inválido y se aplica A1: el mensaje en español indica cuál es el dato inválido y los datos ingresados no se pierden.
+
+- **Consistencia:** los máximos coinciden con `INSCRIPCION.nombre` (100) y `INSCRIPCION.documento` (9) en `docs/entity_model.md`. A1 ya cubre los datos inválidos, así que no lo toqué. Tampoco agregué reglas de formato del documento.
+- **Alcance:** del resto del caso de uso no cambié nada, y es el único archivo que edité. El archivo sin seguimiento en `registro/` ya estaba al empezar.
+- **Validador sin ejecutar:** `validate_use_case.py --strict` pedía aprobación y no pudo correr. A simple vista, BR-006 sigue la numeración y no usa términos técnicos. Para comprobarlo, corré:
+
+  ```bash
+  python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md
+  ```
+
+- **Estado:** UC-002 sigue en `Approved`, aunque BR-006 es nueva y en esta corrida no revisé si el código ya la cumple.
+- **Dudas o supuestos:** no hubo.
+
+Si querés una revisión del contenido, el paso siguiente es `/spec-review UC-002`.
+
+Sesión: 8d86942e-5294-453e-a3b3-2abb3dd6c88c

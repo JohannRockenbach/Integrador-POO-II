@@ -106,3 +106,7 @@ Toda inscripción creada queda en estado vigente.
 ### BR-005: Inscripción hasta la fecha límite
 
 Se inscribe hasta la fecha límite de inscripción del taller, inclusive. Solo se ofrecen y aceptan talleres con la inscripción abierta: abiertos y con la fecha actual menor o igual que la fecha límite de inscripción. Si al confirmar el taller ya no tiene la inscripción abierta, porque venció la fecha límite o porque el bedel la cerró (UC-005), no se inscribe y se informa con el mismo mensaje.
+
+### BR-006: Largo de los datos
+
+El nombre del participante admite hasta 100 caracteres y el documento hasta 9, sin contar los espacios de los extremos. Un dato que supera su máximo es inválido y se aplica A1: el mensaje en español indica cuál es el dato inválido y los datos ingresados no se pierden.
