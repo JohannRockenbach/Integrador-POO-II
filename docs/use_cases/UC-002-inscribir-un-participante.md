@@ -117,4 +117,4 @@ El documento admite solo dígitos, entre 7 y 9, sin contar los espacios de los e
 
 ### BR-008: Nombre del participante
 
-El nombre del participante admite solo letras (incluidas las acentuadas y la ñ), espacios, apóstrofos y guiones, con al menos una letra. Un nombre que no cumple es inválido y se aplica A1 con el mensaje "El nombre admite solo letras, espacios, apóstrofos y guiones.". El nombre se guarda sin espacios en los extremos, con un solo espacio entre palabras, y con la primera letra en mayúscula y el resto en minúscula en cada palabra y después de cada guion o apóstrofo.
+El nombre del participante admite solo letras (incluidas las acentuadas y la ñ), espacios, apóstrofos y guiones, con al menos una letra. El apóstrofo puede ser el recto (') o el tipográfico (’). Un nombre que no cumple es inválido y se aplica A1 con el mensaje "El nombre admite solo letras, espacios, apóstrofos y guiones.". El nombre se guarda sin espacios en los extremos, con un solo espacio entre palabras, y con la primera letra en mayúscula y el resto en minúscula en cada palabra y después de cada guion o apóstrofo.
