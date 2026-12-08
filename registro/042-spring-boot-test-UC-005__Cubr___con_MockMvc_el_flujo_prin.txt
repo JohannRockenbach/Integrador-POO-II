@@ -4,28 +4,63 @@ Inicio: 2026-12-08 11:49:00
 Fin: 2026-12-08 11:56:07  código de salida: 0
 
 [Bash] ls docs docs/use_cases docs/adr; git ls-files src | sort; ls registro | tail -5
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-005-cerrar-la-inscripcion-de-un-taller.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-005-cerrar-la-inscripcion-de-un-taller.md
 [Bash] cd src/main/java/edu/unam/talleres; cat modelo/Taller.java modelo/TallerException.java modelo/ConflictoConcurrenciaException.java modelo/EstadoTaller.java servicio/Cierre*.java servicio/Inscripcion*.java controlador/CierreController.java controlador/InscripcionController.java dto/FormularioCierre.java dto/TallerOpcion.java UseCase.java ConfiguracionReloj.java repositorio/TallerRepository.java
 [Bash] cat src/test/java/edu/unam/talleres/{RelojFijo,TallerTest,ConcurrenciaInscripcionTest,UC002FechaLimiteTest}.java src/main/jte/cierre/formulario.jte; cat docs/adr/ADR-0{09,10,11,12}.md
-[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER A�O/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && for f in RelojFijo TallerTest ConcurrenciaInscripcionTest UC002FechaLimiteTest; do cat "src/test/java/edu/unam/talleres/$f.java"; done; cat src/main/jte/cierre/formulario.jte; for n in 009 010 011 012; do cat docs/adr/ADR-$n.md; done
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\RelojFijo.java
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\ConcurrenciaInscripcionTest.java
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002FechaLimiteTest.java
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\cierre\formulario.jte
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-009.md
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-011.md
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-012.md
-UC-005 est� en `Approved`, as� que sigo. Reviso las pantallas de consulta y cancelaci�n, que necesito para probar BR-003.
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && for f in RelojFijo TallerTest ConcurrenciaInscripcionTest UC002FechaLimiteTest; do cat "src/test/java/edu/unam/talleres/$f.java"; done; cat src/main/jte/cierre/formulario.jte; for n in 009 010 011 012; do cat docs/adr/ADR-$n.md; done
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\RelojFijo.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\ConcurrenciaInscripcionTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002FechaLimiteTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\cierre\formulario.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-009.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-011.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-012.md
+UC-005 está en `Approved`, así que sigo. Reviso las pantallas de consulta y cancelación, que necesito para probar BR-003.
 
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\CancelacionController.java
-[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\ConsultaController.java
-[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC005CerrarLaInscripcionDeUnTallerTest.java
-[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
-[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER A�O\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
-[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER A�O/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw -q verify 2>&1 | tail -60
-La salida qued� cortada antes del resumen. Leo los reportes de surefire y failsafe, y repito la clase nueva varias veces para ver si la prueba de A3 es estable.
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\CancelacionController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\ConsultaController.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC005CerrarLaInscripcionDeUnTallerTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw -q verify 2>&1 | tail -60
+La salida quedó cortada antes del resumen. Leo los reportes de surefire y failsafe, y repito la clase nueva varias veces para ver si la prueba de A3 es estable.
 
-[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER A�O/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && grep -h -o 'Tests run: .*' target/surefire-reports/*.txt target/failsafe-reports/*.txt; for i in 1 2 3 4 5 6 7 8; do ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest > target/uc005-run.log 2>&1; echo "corrida $i exit=$?"; grep -h 'Tests run:\|Time elapsed.*siUna' target/surefire-reports/*UC005*.txt; grep -o 'testcase name="siUna[^>]*time="[^"]*"' target/surefire-reports/TEST-*UC005*.xml; done; git status --short
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && grep -h -o 'Tests run: .*' target/surefire-reports/*.txt target/failsafe-reports/*.txt; for i in 1 2 3 4 5 6 7 8; do ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest > target/uc005-run.log 2>&1; echo "corrida $i exit=$?"; grep -h 'Tests run:\|Time elapsed.*siUna' target/surefire-reports/*UC005*.txt; grep -o 'testcase name="siUna[^>]*time="[^"]*"' target/surefire-reports/TEST-*UC005*.xml; done; git status --short
 [Grep] Tests run: .*|FAIL.*
+[PowerShell] ./mvnw.cmd -q test "-Dtest=UC005CerrarLaInscripcionDeUnTallerTest" "-Dsurefire.rerunFailingTestsCount=0" > target쀅-run.log; "exit=$LASTEXITCODE"; Get-Content target\surefire-reports\*UC005*.txt
+[Glob] target/*-reports/*.txt
+[PowerShell] .\mvnw.cmd -q test "-Dtest=UC005CerrarLaInscripcionDeUnTallerTest" > target쀅-run.log
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\target\surefire-reports\edu.unam.talleres.UC005CerrarLaInscripcionDeUnTallerTest.txt
+[Grep] Tests run
+[Bash] ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest -Dlogging.level.root=WARN
+[Grep] Tests run
+[Bash] t=UC005CerrarLaInscripcionDeUnTallerTest; ./mvnw -q test -Dtest=$t > /dev/null 2>&1 && echo ok1; ./mvnw -q test -Dtest=$t > /dev/null 2>&1 && echo ok2; ./mvnw -q test -Dtest=$t > /dev/null 2>&1 && echo ok3; ./mvnw -q test -Dtest=$t > /dev/null 2>&1 && echo ok4; ./mvnw -q test -Dtest=$t > /dev/null 2>&1 && echo ok5; ./mvnw -q test -Dtest=$t > /dev/null 2>&1 && echo ok6; true
+[Bash] ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest > /dev/null 2>&1 && echo ok1; ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest > /dev/null 2>&1 && echo ok2; ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest > /dev/null 2>&1 && echo ok3; ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest > /dev/null 2>&1 && echo ok4; ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest > /dev/null 2>&1 && echo ok5; ./mvnw -q test -Dtest=UC005CerrarLaInscripcionDeUnTallerTest > /dev/null 2>&1 && echo ok6; git status --short
+Las pruebas nuevas están escritas y pasaron otras seis corridas seguidas de la clase de UC-005; ahora confirmo el resultado de un `./mvnw verify` completo antes de cerrar.
+
+[Bash] ./mvnw verify 2>&1 | grep -E "Tests run:|BUILD|FAIL|ERROR\]" | grep -v "Time elapsed"
+Quedaron las pruebas de UC-005 y `./mvnw verify` pasa completo: 91 pruebas de surefire y 21 de failsafe, sin fallas. No toqué código de producción ni la línea `**Status:**`, y no commiteé nada.
+
+**`UC005CerrarLaInscripcionDeUnTallerTest`** (nueva, 11 pruebas con MockMvc y `RelojFijo`)
+
+| Qué | Qué verifica |
+|---|---|
+| Flujo principal | Muestra el taller, lo cierra, redirige con la confirmación y ya no lo ofrece |
+| BR-001 | Cierra solo el taller elegido |
+| BR-002 | Ofrece solo los de inscripción abierta; se puede cerrar el mismo día de la fecha límite |
+| BR-003 | Las inscripciones siguen vigentes y se pueden consultar y cancelar |
+| BR-004 | El taller cerrado no se ofrece para inscribir ni acepta inscripciones |
+| A1 | Sin taller elegido, muestra el mensaje y no cierra nada |
+| A2 | Fecha límite vencida y taller ya cerrado |
+| A3 | Un cierre y una inscripción simultáneos, sin mocks |
+| A4 | Sin confirmar, el taller sigue abierto |
+
+**`TallerTest`:** sumé cinco pruebas de `cerrar()`: antes de la fecha límite, el mismo día, vencida, ya cerrado, y que el cerrado rechaza inscripciones.
+
+- **A4:** no lo pediste, pero el skill exige una prueba por cada flujo alternativo. Es mínima y la podés borrar.
+- **A3:** cuál de las dos operaciones pierde depende de cómo se crucen los hilos. La prueba demora el cierre entre 0 y 9 ms y repite, hasta 300 veces, hasta que el cierre pierde y aparece "El taller cambió y el cierre no quedó hecho". Pasó en todas las corridas, aunque en una máquina muy distinta podría no darse ese cruce y fallar.
+
+Siguiente: `/coverage-check UC-005`
+
 Sesión: 9495da98-c492-4cd6-9a8b-c420a2289bb0
