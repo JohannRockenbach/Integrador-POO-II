@@ -1,0 +1,60 @@
+Comando: /playwright-test UC-006
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 16:39:18
+Fin: 2026-12-08 16:43:22  código de salida: 0
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/playwright-test/SKILL.md -> completed
+I'll start by reading the skill's full instructions and the use case specification.
+
+[bash] ls docs/use_cases/ && ls src/test/java/edu/unam/talleres/ 2>/dev/null || find src/test -type d | head -30 -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-006-editar-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerIT.java -> completed
+[bash] ls -R src/main/java/edu/unam/talleres/ && echo "---TEMPLATES---" && find src/main/jte src/main/resources -name "*.jte" 2>/dev/null | head -40 -> completed
+[bash] grep -rn "editar\|Editar" --include=*.java src/main/java/edu/unam/talleres/controlador/ | head -40 -> completed
+Status is `Approved`. Now let me read the controller and templates for editing.
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/controlador/EdicionController.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/editar/formulario.jte -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/EdicionService.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/FormularioEdicion.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/EdicionTransaccional.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC006EditarUnTallerTest.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/RelojFijo.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/layout/marco.jte -> completed
+[bash] sed -n 1,60p src/main/java/edu/unam/talleres/modelo/Inscripcion.java; echo ---; cat src/main/java/edu/unam/talleres/modelo/EstadoInscripcion.java; echo ---; cat src/main/java/edu/unam/talleres/modelo/EstadoTaller.java; echo ---; cat src/main/java/edu/unam/talleres/UseCase.java; echo ---; grep -n "playwright\|failsafe" pom.xml -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC006EditarUnTallerIT.java -> completed
+Now I have the full picture. Writing the browser test class.
+
+[bash] ls ~/.cache/ms-playwright 2>/dev/null || echo "sin cache" -> completed
+[bash] ./mvnw -q -o test-compile failsafe:integration-test failsafe:verify -Dit.test=UC006EditarUnTallerIT 2>&1 | tail -60 -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC006EditarUnTallerIT.java -> completed
+Six of seven passed; the "Cancelar" locator collides with the sidebar link. Fixing with an exact match.
+
+[bash] ./mvnw -q -o test-compile failsafe:integration-test failsafe:verify -Dit.test=UC006EditarUnTallerIT 2>&1 | tail -25 -> completed
+[bash] grep -h "Tests run" target/failsafe-reports/*.txt 2>/dev/null; echo "exit-code-marker"; ls target/failsafe-reports/ -> completed
+[bash] cat target/failsafe-reports/failsafe-summary.xml; echo; ls -l --time-style=+%H:%M target/failsafe-reports/edu.unam.talleres.UC006EditarUnTallerIT.txt; grep -c "@Test" src/test/java/edu/unam/talleres/UC006EditarUnTallerIT.java -> completed
+All 7 tests pass. Now running the full suite together to confirm the classes share the H2 safely.
+
+[bash] ./mvnw -o verify 2>&1 | grep -E "Tests run:|BUILD|ERROR|FAIL" | tail -40 -> completed
+[engram_mem_current_project]  -> completed
+Listo. Creé `src/test/java/edu/unam/talleres/UC006EditarUnTallerIT.java` con 7 recorridos de navegador sobre `/talleres/edicion` (`@SpringBootTest(RANDOM_PORT)`, reloj fijo), con localizadores por rol y etiqueta:
+
+- **Flujo principal**: lista todos los talleres con su estado (`Cerámica (Abierto)`, `Telar (Cerrado)`), elige, muestra los datos actuales, corrige nombre/fechas/cupo, guarda y confirma; verifica en BD que conserva estado, fecha de alta e inscripciones vigentes/canceladas y que no toca los demás talleres.
+- **A1**: nombre faltante → mensaje y conserva el resto de los datos; al corregir, la edición se concreta.
+- **A2**: cupo menor que las vigentes → mensaje, cupo ingresado conservado, no guarda.
+- **A3**: el taller cambia tras abrir el formulario → mensaje, sin formulario de edición y con el cambio externo intacto.
+- **A4**: `tallerId` inexistente → "No se encontró el taller.", selección disponible, nada cambia.
+- **A5**: "Cancelar" descarta los cambios sin guardar.
+- Extra: edición de un taller cerrado con fecha límite en el pasado (BR-005) que sigue cerrado.
+
+Resultados observados:
+- `UC006EditarUnTallerIT`: 7 tests, 0 fallos.
+- `./mvnw verify` completo: 111 `*Test` + 34 `*IT`, **BUILD SUCCESS**.
+
+Risk: none (solo se agrega una prueba; no se toca código de producción, `pom.xml` ni `**Status:**`).
+
+Siguiente: /coverage-check UC-006
+
+Sesión: ses_da8d5149cffetjSLQGHGZCyZjq
