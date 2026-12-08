@@ -1,0 +1,31 @@
+Comando: /use-case-spec UC-001. Agregá solo la regla de negocio BR-004 sobre el largo del nombre, según docs/entity_model.md: el nombre del taller admite hasta 100 caracteres, sin contar los espacios de los extremos. Un nombre que supera el máximo es inválido y se aplica el flujo alternativo A1, con el mensaje "El nombre admite hasta 100 caracteres." sin perder los datos (el mismo texto que ya usa UC-006). No cambies nada más del caso de uso ni otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-08 17:35:47
+Fin: 2026-12-08 17:36:10  código de salida: 0
+
+[Bash] ls docs/use_cases/ && cat docs/use_cases/UC-001-*.md && grep -n -i "nombre" docs/entity_model.md | head -20
+[Bash] grep -n -i "100 caracteres" -r docs | head; cat >> docs/use_cases/UC-001-dar-de-alta-un-taller.md <<'EOF'
+
+### BR-004: Largo del nombre
+
+El nombre del taller admite hasta 100 caracteres, sin contar los espacios de los extremos. Un nombre que supera el máximo es inválido y se aplica el flujo alternativo A1, con el mensaje "El nombre admite hasta 100 caracteres." sin perder los datos ingresados.
+EOF
+tail -c 600 docs/use_cases/UC-001-dar-de-alta-un-taller.md; python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-001-dar-de-alta-un-taller.md; git status --short
+Voy a usar Edit en lugar de shell.
+
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-001-dar-de-alta-un-taller.md
+Agregué BR-004 al final de `docs/use_cases/UC-001-dar-de-alta-un-taller.md`. No pude correr el validador porque la ejecución quedó pendiente de aprobación.
+
+La regla dice que el nombre admite hasta 100 caracteres, sin contar los espacios de los extremos. Un nombre más largo es inválido y se aplica A1 con el mensaje "El nombre admite hasta 100 caracteres.", sin perder los datos ingresados. El límite de 100 coincide con `docs/entity_model.md`.
+
+No toqué nada más del caso de uso ni otros archivos. Los flujos, las postcondiciones y BR-001 a BR-003 quedaron como estaban.
+
+Antes de dar el caso por cerrado, corré esto vos:
+
+`python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-001-dar-de-alta-un-taller.md`
+
+Cuando quieras, `/spec-review UC-001` revisa la parte semántica.
+
+Sesión: 2460acab-423c-49b8-87db-401895e048b7

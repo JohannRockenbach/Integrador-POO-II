@@ -67,3 +67,7 @@ El cupo es un entero mayor que cero y menor o igual a cien.
 ### BR-003: El taller nace abierto
 
 Todo taller dado de alta nace con el estado abierto y puede recibir inscripciones. La inscripción puede cerrarse después, según UC-005.
+
+### BR-004: Largo del nombre
+
+El nombre del taller admite hasta 100 caracteres, sin contar los espacios de los extremos. Un nombre que supera el máximo es inválido y se aplica el flujo alternativo A1, con el mensaje "El nombre admite hasta 100 caracteres." sin perder los datos ingresados.
