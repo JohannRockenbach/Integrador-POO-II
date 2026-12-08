@@ -48,6 +48,14 @@ public class Inscripcion {
         if (documento == null || documento.isBlank()) {
             throw new InscripcionException("El documento es obligatorio.");
         }
+        // UC-002 BR-006: el nombre admite hasta 100 caracteres y el documento hasta 9,
+        // sin contar los espacios de los extremos.
+        if (nombre.strip().length() > 100) {
+            throw new InscripcionException("El nombre admite hasta 100 caracteres.");
+        }
+        if (documento.strip().length() > 9) {
+            throw new InscripcionException("El documento admite hasta 9 caracteres.");
+        }
         this.taller = taller;
         this.nombre = nombre.strip();
         this.documento = documento.strip();

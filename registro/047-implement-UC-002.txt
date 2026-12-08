@@ -1,0 +1,47 @@
+Comando: /implement UC-002
+Modelo: sonnet
+Inicio: 2026-12-08 12:11:09
+Fin: 2026-12-08 12:12:19  código de salida: 0
+
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\skills-siempre-con-ejecutar-sh.md
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\commits-a-nombre-del-usuario.md
+[Bash] cat ejecutar.sh; echo ----; cat registro/047-implement-UC-002.txt; echo ----; git status --short; git log --oneline -5
+[Skill] 
+[Bash] ls docs docs/use_cases docs/adr 2>/dev/null; git ls-files src pom.xml; git show --stat HEAD | tail -8; git show HEAD -- docs
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Bash] cat docs/requirements.md docs/glossary.md docs/entity_model.md docs/pantalla.md
+[Bash] cd docs/adr && for f in *.md; do echo "=================== $f"; cat "$f"; done
+[Bash] cd src/main && B=java/edu/unam/talleres; for f in $B/controlador/InscripcionController.java $B/servicio/InscripcionService.java $B/servicio/InscripcionTransaccional.java $B/modelo/Inscripcion.java $B/modelo/Taller.java $B/modelo/InscripcionException.java $B/dto/FormularioInscripcion.java $B/dto/TallerOpcion.java $B/repositorio/*.java jte/inscribir/formulario.jte jte/layout/marco.jte resources/application.properties resources/db/migration/*.sql; do echo "=================== $f"; cat "$f"; done
+Estoy leyendo los ADR y el código actual de UC-002 para aplicar la nueva regla BR-006 (largo del nombre y del documento).
+
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\InscripcionService.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\InscripcionTransaccional.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\InscripcionController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\inscribir\formulario.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\resources\db\migration\V002__create_inscripcion_table.sql
+[Grep] .
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\745d72e7-ed93-47d2-8290-8561f9fd9dd7\tool-results\toolu_01BYq11dKomNkM4LEuGKHLQi.txt
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\resources\application.properties
+[Grep] jte|<artifactId>
+[Grep] new Inscripcion\(|\.inscribir\(
+BR-006 es lo único nuevo en la especificación. Mira solo la inscripción, así que va en la entidad `Inscripcion` (ADR-002). El resto de UC-002 ya cumple los ADR.
+
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Grep] <goal>|<contentType>|<phase>
+[Bash] ./mvnw -q test-compile; echo "exit=$?"; git status --short
+[Bash] ./mvnw -q test-compile
+Implementé BR-006 de UC-002: un nombre de más de 100 caracteres o un documento de más de 9 ahora se rechaza con un mensaje en español. No cuentan los espacios de los extremos. El proyecto compila, pero no corrí las pruebas.
+
+El cambio está en el constructor de `src/main/java/edu/unam/talleres/modelo/Inscripcion.java`, con la marca `// UC-002 BR-006`. Los mensajes son:
+- "El nombre admite hasta 100 caracteres."
+- "El documento admite hasta 9 caracteres."
+
+El formulario ya conservaba los datos ante un rechazo, así que no cambié el controlador ni la plantilla. Tampoco hizo falta una migración, porque las columnas ya tienen esos largos.
+
+**Un caso a revisar:** si el taller está lleno y además un dato es inválido, se muestra "El taller ya no tiene lugar." en vez del error del dato. Lo mismo pasa con un nombre demasiado largo y un documento ya inscripto. Los datos faltantes (BR-001) ya se comportan así. Por el orden de los pasos del caso de uso (A1 en el paso 3; A2 y A3 en el 5), debería ganar el error del dato. No lo cambié porque modifica también el comportamiento de BR-001; si lo quieren, es un ajuste chico en `Taller.inscribir`.
+
+Siguiente: `/spring-boot-test UC-002` (con `./ejecutar.sh spring-boot-test UC-002`).
+
+Sesión: 745d72e7-ed93-47d2-8290-8561f9fd9dd7
