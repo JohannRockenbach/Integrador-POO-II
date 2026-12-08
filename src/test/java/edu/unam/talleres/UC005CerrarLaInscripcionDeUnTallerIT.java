@@ -212,8 +212,8 @@ class UC005CerrarLaInscripcionDeUnTallerIT {
 
         // ADR-012: el botón va entre cancelar y consultar, y queda marcado como activo.
         assertThat(pagina.getByRole(AriaRole.NAVIGATION).getByRole(AriaRole.LINK)).hasText(new String[] {
-                "Inicio", "Dar de alta un taller", "Inscribir un participante", "Cancelar una inscripción",
-                "Cerrar la inscripción de un taller", "Consultar inscriptos" });
+                "Inicio", "Dar de alta un taller", "Editar un taller", "Inscribir un participante",
+                "Cancelar una inscripción", "Cerrar la inscripción de un taller", "Consultar inscriptos" });
         assertThat(enlaceDelMenu(pagina, "Cerrar la inscripción de un taller"))
                 .hasClass("btn btn-primary mb-2");
     }

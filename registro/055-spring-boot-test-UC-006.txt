@@ -1,0 +1,71 @@
+Comando: /spring-boot-test UC-006
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 16:34:29
+Fin: 2026-12-08 16:39:14  código de salida: 0
+
+[bash] ls docs/use_cases/ && ls src/test/java/edu/unam/talleres/ 2>/dev/null && ls src/main/java/edu/unam/talleres/ 2>/dev/null -> completed
+[bash] git status --short && git log --oneline -5 -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-006-editar-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerTest.java -> completed
+[bash] ls -R src/main/java/edu/unam/talleres/controlador src/main/java/edu/unam/talleres/servicio src/main/java/edu/unam/talleres/dto src/main/java/edu/unam/talleres/modelo && cat registro/055-spring-boot-test-UC-006.txt 2>/dev/null | head -50 -> completed
+[bash] ls src/main/jte 2>/dev/null; ls -R src/main/jte | head -60; cat src/main/java/edu/unam/talleres/UseCase.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/controlador/EdicionController.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/EdicionService.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/EdicionTransaccional.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/FormularioEdicion.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/DatosEdicionTaller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/TallerEdicionOpcion.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/editar/formulario.jte -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/TallerException.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/ConflictoConcurrenciaException.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/RelojFijo.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/ConfiguracionReloj.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC003CancelarUnaInscripcionTest.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Inscripcion.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/repositorio/TallerRepository.java -> completed
+[bash] cat src/test/resources/application*.properties src/main/resources/application*.properties 2>/dev/null; ls src/test/resources -> completed
+[bash] sed -n 1,120p src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+[bash] sed -n 1,80p src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java -> completed
+[bash] sed -n 1,120p src/main/java/edu/unam/talleres/controlador/InscripcionController.java; sed -n 1,80p src/main/java/edu/unam/talleres/controlador/TallerController.java -> completed
+[bash] sed -n 1,80p src/main/java/edu/unam/talleres/servicio/InscripcionService.java; sed -n 1,60p src/main/java/edu/unam/talleres/servicio/AltaService.java 2>/dev/null; ls src/main/java/edu/unam/talleres/servicio -> completed
+[bash] cat src/main/java/edu/unam/talleres/servicio/InscripcionTransaccional.java; sed -n 1,80p src/main/java/edu/unam/talleres/servicio/TallerService.java -> completed
+[bash] grep -rn "edicion" src/main/jte/layout/marco.jte; grep -rn "talleres/edicion" src/test || true -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC006EditarUnTallerTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC006EditarUnTallerTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC006EditarUnTallerTest.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC006EditarUnTallerTest.java -> completed
+[bash] ./mvnw -q -Dtest=UC006EditarUnTallerTest test 2>&1 | tail -60 -> completed
+[bash] ls target/surefire-reports/ | grep UC006; cat target/surefire-reports/edu.unam.talleres.UC006EditarUnTallerTest.txt -> completed
+[bash] ./mvnw verify 2>&1 | tail -40 -> completed
+[bash] sed -n 195,230p src/test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerIT.java; sed -n 20,45p src/main/jte/layout/marco.jte -> completed
+[bash] git show --stat aa0f859 | head -40; git log --oneline -3 -- src/test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerIT.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC005CerrarLaInscripcionDeUnTallerIT.java -> completed
+[bash] ./mvnw verify 2>&1 | tail -25 -> completed
+[bash] git status --short && git diff --stat -> completed
+[engram_mem_save]  -> error
+[engram_mem_current_project]  -> completed
+Listo. UC-006 está en **Status: Approved**, así que no toqué esa línea.
+
+**Agregado:** `src/test/java/edu/unam/talleres/UC006EditarUnTallerTest.java` — 11 pruebas MockMvc:
+
+| Cobertura | Pruebas |
+|---|---|
+| Flujo principal (pasos 2–7) | lista abiertos/cerrados, muestra datos actuales, guarda, confirma y conserva inscripciones y estado |
+| A1: datos faltantes o inválidos | nombre vacío/largo, reglas de fechas del alta, cupo fuera de rango o mal escrito, formato de fecha inválido |
+| A2: cupo bajo las vigentes | mensaje, no guarda, datos ingresados preservados |
+| A3: taller cambiado | versión vieja del formulario → mensaje y no guarda |
+| A4: taller inexistente | mensaje y listado intacto |
+| A5: abandono | no cambia nada |
+| BR-003 / BR-004 / BR-005 | canceladas no cuentan; edición de taller cerrado con límite vencido; límite en el pasado deja el taller abierto sin admitir inscripciones |
+
+**Corrección necesaria fuera del alcance del test nuevo:** `UC005CerrarLaInscripcionDeUnTallerIT` fallaba ya en HEAD porque `/implement UC-006` agregó “Editar un taller” a `marco.jte` sin actualizar la aserción de la barra lateral. Ajusté solo esa expectativa para que la suite pase completa.
+
+**Verificación:** `./mvnw verify` → **BUILD SUCCESS** (27 ITs, 0 fallos; unitarias incluidas).
+
+`Risk: none` (solo pruebas y una aserción de navegación existente).
+
+Siguiente: `/coverage-check UC-006`
+
+Sesión: ses_da8d9805cffek1tPWyc02e0dZT
