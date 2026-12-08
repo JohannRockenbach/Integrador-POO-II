@@ -7,13 +7,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.LocalDate;
 
 import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.modelo.SituacionTaller;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.modelo.TallerException;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pruebas unitarias de la entidad Taller: cada regla de UC-001, UC-002, UC-005 y sus
- * casos borde, sin base de datos ni contexto de Spring (ADR-002).
+ * Pruebas unitarias de la entidad Taller: cada regla de UC-001, UC-002, UC-005, UC-007
+ * y sus casos borde, sin base de datos ni contexto de Spring (ADR-002).
  *
  * La fecha de alta se pasa como parámetro (ADR-010), así que las pruebas no
  * dependen del día en que se ejecutan.
@@ -292,5 +293,56 @@ class TallerTest {
         assertThatThrownBy(() -> taller.controlarInscripcionAbierta(HOY))
                 .isInstanceOf(InscripcionException.class)
                 .hasMessage("La inscripción al taller ya cerró.");
+    }
+
+    // Dado de alta diez días antes para que la fecha límite pueda ser hoy o estar vencida.
+    private static Taller tallerConFechaLimiteEn(int dias) {
+        return new Taller("Cerámica", inicio(), HOY.plusDays(dias), 5, HOY.minusDays(10));
+    }
+
+    @UseCase(id = "UC-007", businessRules = { "BR-002", "BR-003" })
+    @Test
+    void conSeisDiasHastaLaFechaLimiteNoCierraPronto() {
+        Taller taller = tallerConFechaLimiteEn(6);
+
+        assertThat(taller.cierraPronto(HOY)).isFalse();
+        assertThat(taller.situacion(HOY)).isEqualTo(SituacionTaller.ABIERTO);
+    }
+
+    @UseCase(id = "UC-007", businessRules = { "BR-002", "BR-003" })
+    @Test
+    void conCincoDiasHastaLaFechaLimiteCierraPronto() {
+        Taller taller = tallerConFechaLimiteEn(5);
+
+        assertThat(taller.cierraPronto(HOY)).isTrue();
+        assertThat(taller.situacion(HOY)).isEqualTo(SituacionTaller.CIERRA_PRONTO);
+    }
+
+    @UseCase(id = "UC-007", businessRules = { "BR-002", "BR-003" })
+    @Test
+    void elDiaDeLaFechaLimiteCierraPronto() {
+        Taller taller = tallerConFechaLimiteEn(0);
+
+        assertThat(taller.cierraPronto(HOY)).isTrue();
+        assertThat(taller.situacion(HOY)).isEqualTo(SituacionTaller.CIERRA_PRONTO);
+    }
+
+    @UseCase(id = "UC-007", businessRules = { "BR-001", "BR-002", "BR-003" })
+    @Test
+    void conLaFechaLimiteVencidaNoCierraProntoYEstaCerrado() {
+        Taller taller = tallerConFechaLimiteEn(-1);
+
+        assertThat(taller.cierraPronto(HOY)).isFalse();
+        assertThat(taller.situacion(HOY)).isEqualTo(SituacionTaller.CERRADO);
+    }
+
+    @UseCase(id = "UC-007", businessRules = { "BR-001", "BR-002", "BR-003" })
+    @Test
+    void elTallerCerradoPorElBedelNoCierraProntoAunqueEsteEnPlazo() {
+        Taller taller = tallerConFechaLimiteEn(3);
+        taller.cerrar(HOY);
+
+        assertThat(taller.cierraPronto(HOY)).isFalse();
+        assertThat(taller.situacion(HOY)).isEqualTo(SituacionTaller.CERRADO);
     }
 }

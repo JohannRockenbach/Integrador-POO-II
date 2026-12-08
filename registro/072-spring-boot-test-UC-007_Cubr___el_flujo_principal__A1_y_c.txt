@@ -1,0 +1,61 @@
+Comando: /spring-boot-test UC-007 CubrÃ­ el flujo principal, A1 y cada regla con MockMvc, y agregÃ¡ en TallerTest las unitarias de cierra pronto con los casos borde: faltan 6, 5 y 0 dÃ­as, fecha lÃ­mite vencida y taller cerrado. UsÃ¡ RelojFijo.
+Modelo: sonnet
+Inicio: 2026-12-08 20:17:11
+Fin: 2026-12-08 20:20:06  cÃ³digo de salida: 0
+
+[Glob] docs/**/*.md
+[Glob] src/**/*
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-007-consultar-el-resumen-de-talleres.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\SituacionTaller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\ResumenService.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\InicioController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\inicio\principal.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\RelojFijo.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC005CerrarLaInscripcionDeUnTallerTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\UseCase.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\layout\marco.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-018.md
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC007ConsultarElResumenDeTalleresTest.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && f=src/test/java/edu/unam/talleres/UC007ConsultarElResumenDeTalleresTest.java && sed -i 's/org\.assertj\.core\.groups\.Tuple\.tuple(/tuple(/g; s/^import static org.assertj.core.api.Assertions.assertThat;$/import static org.assertj.core.api.Assertions.assertThat;\nimport static org.assertj.core.api.Assertions.tuple;/' "$f"
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && ./mvnw -B verify > /tmp/uc007-verify.log 2>&1; echo "exit $?"; grep -E "Tests run:|FAIL|ERROR|BUILD" /tmp/uc007-verify.log | grep -vE "^\[INFO\] Tests run: .*Time elapsed" | head -60; git status --short
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC007ConsultarElResumenDeTalleresTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC007ConsultarElResumenDeTalleresTest.java
+[Bash] ./mvnw -B verify
+La prueba nueva de UC-007 y las unitarias ya están escritas, y `./mvnw -B verify` terminó. Reviso el log para confirmar el resultado.
+
+[Grep] Tests run: \d+, F|BUILD|\[ERROR\]|FAIL|UC007|TallerTest
+Escribí las pruebas de UC-007 y `./mvnw -B verify` pasa completo: 139 pruebas `*Test` y 36 `*IT`, sin fallos.
+
+**MockMvc**, en `UC007ConsultarElResumenDeTalleresTest.java` (9 pruebas, con `RelojFijo`):
+
+| Qué cubre | Qué comprueba |
+|---|---|
+| Flujo principal | Los tres indicadores, las columnas de la tabla y la fila del taller |
+| A1 | Indicadores en cero, el mensaje "Todavía no hay talleres cargados." y que no haya tabla |
+| BR-001 | Vence hoy cuenta como abierto; vencido ayer o cerrado por el bedel, no |
+| BR-002 | Con 0 y 5 días cierra pronto; con 6, no |
+| BR-003 | Un único estado por taller, con su clase CSS |
+| BR-004 | Los tres indicadores; las inscripciones canceladas no cuentan |
+| BR-005 | Abiertos primero, por fecha límite y, si empatan, por orden de alta |
+| BR-006 | Fecha `dd/mm/aaaa` y cupo `vigentes / cupo` |
+| BR-007 | Las filas de `taller` e `inscripcion` quedan iguales después de consultar |
+
+**Unitarias**, 5 nuevas en `TallerTest.java`: faltan 6, 5 y 0 días, fecha límite vencida y taller cerrado por el bedel aunque esté en plazo. Cada una verifica `cierraPronto` y `situacion`.
+
+No modifiqué el código de producción ni la línea `**Status:**`, y no hice commit. El archivo sin seguimiento en `registro/` quedó como estaba.
+
+Siguiente: /coverage-check UC-007
+
+El hook de diseño marcó dos avisos `flat-type-hierarchy`, en `code.html` y `diseño front/code.html`:
+
+- **Corregidos:** ninguno.
+- **Suprimidos:** ninguno.
+- **Sin tocar:** los dos. En esta tarea no edité esos archivos, solo pruebas Java, y cambiar su tipografía quedaría fuera del pedido sobre UC-007.
+
+SesiÃ³n: 77732c89-3d3a-416b-ab70-b2f24df26e30
