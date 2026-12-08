@@ -1,0 +1,32 @@
+Comando: /implement UC-001
+Modelo: sonnet
+Inicio: 2026-12-08 17:36:16
+Fin: 2026-12-08 17:36:43  código de salida: 0
+
+Voy a leer el caso de uso, el estado actual del código y los ADR.
+
+[Bash] cat docs/use_cases/UC-001*.md && ls docs docs/adr docs/**/adr 2>/dev/null; find src -type f | grep -v target | sort; git log --stat -3 --format=%h -- docs/use_cases | head -20
+El diff reciente solo agrega BR-004. Leo el código existente del alta.
+
+[Bash] cat src/main/java/edu/unam/talleres/modelo/Taller.java src/main/java/edu/unam/talleres/servicio/TallerService.java src/main/java/edu/unam/talleres/controlador/TallerController.java; grep -n "100\|nombre" src/main/java/edu/unam/talleres/servicio/EdicionService.java | head -20; grep -n -i "nombre" docs/entity_model.md | head; cat src/main/resources/db/migration/V001*.sql
+Falta solo la regla BR-004 en el constructor (hoy un nombre largo rompería contra la BD). Agrego la validación y la marca.
+
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/modelo/Taller.java
+[Bash] ./mvnw -q test-compile 2>&1 | tail -15
+[Bash] ./mvnw -q test-compile
+Implementé BR-004 en `Taller.java`, pero no pude compilar. El comando `./mvnw -q test-compile` pidió aprobación y no hay forma de dársela en esta sesión.
+
+**Qué cambió:** en el constructor de `Taller`, un nombre de más de 100 caracteres (sin contar espacios de los extremos) lanza `TallerException("El nombre admite hasta 100 caracteres.")`. Lleva la marca `// UC-001 BR-004`. Antes un nombre largo pasaba la validación y fallaba contra la columna `VARCHAR(100)` con un error de base de datos.
+
+**Qué no hizo falta tocar:**
+- El controlador ya captura `TallerException` y vuelve al formulario con los datos cargados, así que A1 se cumple sin cambios.
+- Reutilicé el mismo texto que ya usa `editar` (UC-006).
+- La entidad y la migración V001 ya tenían el largo 100, así que no hay migración nueva.
+
+**Pendiente:** corré `./mvnw -q test-compile` para confirmar que compila.
+
+**Preguntas abiertas:** ninguna.
+
+Siguiente: `/spring-boot-test UC-001`
+
+Sesión: 1daa2c70-9561-4e64-96a3-d47c55e5a1cf

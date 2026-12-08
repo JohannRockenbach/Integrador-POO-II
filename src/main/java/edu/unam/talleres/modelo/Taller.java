@@ -50,6 +50,10 @@ public class Taller {
         if (nombre == null || nombre.isBlank()) {
             throw new TallerException("El nombre es obligatorio.");
         }
+        // UC-001 BR-004: el nombre admite hasta 100 caracteres, sin contar los espacios de los extremos.
+        if (nombre.strip().length() > 100) {
+            throw new TallerException("El nombre admite hasta 100 caracteres.");
+        }
         if (fecha == null) {
             throw new TallerException("La fecha de inicio es obligatoria.");
         }
