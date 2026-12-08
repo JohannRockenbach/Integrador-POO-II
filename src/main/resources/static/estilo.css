@@ -126,8 +126,19 @@
     --bs-btn-active-border-color: var(--navy);
 }
 
+/* Campos y tablas en blanco: sobre el fondo beige parecerían deshabilitados. */
+.form-control,
+.form-select {
+    background-color: #fff;
+}
+
+.table {
+    --bs-table-bg: #fff;
+}
+
 .form-control:focus,
 .form-select:focus {
+    background-color: #fff;
     border-color: var(--teal);
     box-shadow: 0 0 0 0.2rem rgba(61, 99, 116, 0.25);
 }

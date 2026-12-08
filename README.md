@@ -104,6 +104,7 @@ Cada decisión está en `docs/adr/`:
 | 014 | La fecha de alta del taller se persiste |
 | 015 | La entidad valida y normaliza los datos del participante |
 | 016 | La barra lateral lleva íconos de Bootstrap Icons |
+| 017 | Estilo visual propio sobre Bootstrap |
 
 La ADR-008 quedó reemplazada por la ADR-009: su premisa (que el `flush` dispara el control de
 versión) era falsa, y lo demostró la prueba de concurrencia real.
