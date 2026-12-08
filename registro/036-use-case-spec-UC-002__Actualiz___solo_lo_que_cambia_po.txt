@@ -1,0 +1,23 @@
+Comando: /use-case-spec UC-002. Actualizá solo lo que cambia por el cierre de la inscripción: el disparador de A6 y BR-005 deben decir que al confirmar el taller ya no tiene la inscripción abierta porque venció la fecha límite o porque el bedel la cerró (UC-005), con el mismo mensaje en español. No cambies nada más del caso de uso.
+Modelo: sonnet
+Inicio: 2026-12-08 11:20:56
+Fin: 2026-12-08 11:21:18  código de salida: 0
+
+[Bash] cd docs/use_cases && ls && cat UC-002-*.md && grep -n -i "cerr\|abiert" ../glossary.md | head -20
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-listar-talleres-con-inscripcion-abierta.md
+[Bash] ls docs/use_cases
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-inscribir-un-participante.md
+[Bash] grep -n -i "cierre\|cerrad\|inscripción abierta" docs/glossary.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-inscribir-un-participante.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-002-inscribir-un-participante.md
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md
+Hice las dos ediciones en `docs/use_cases/UC-002-inscribir-un-participante.md`. No pude correr el validador (`validate_use_case.py --strict`) porque el comando pidió aprobación y no la tuve.
+
+- **Disparador de A6:** ahora dice "Al confirmar, el taller ya no tiene la inscripción abierta porque venció la fecha límite o porque el bedel la cerró (UC-005) (step 4)". El mensaje y el final del flujo quedan igual.
+- **BR-005:** agregué al final una oración: si al confirmar el taller ya no tiene la inscripción abierta, por esas dos causas, no se inscribe y se informa con el mismo mensaje.
+
+No toqué nada más del caso de uso.
+
+¿Querés que corra el validador, o preferís ejecutarlo vos? Después podés pasar `/spec-review UC-002` antes de moverlo a `Reviewed`.
+
+Sesión: c95c0926-bd03-4980-ad41-039b8f083e2d

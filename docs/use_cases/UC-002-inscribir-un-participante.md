@@ -67,7 +67,7 @@
 
 ### A6: La inscripción al taller ya cerró
 
-**Trigger:** Al confirmar, el taller ya no tiene la inscripción abierta (step 4)  
+**Trigger:** Al confirmar, el taller ya no tiene la inscripción abierta porque venció la fecha límite o porque el bedel la cerró (UC-005) (step 4)  
 **Flow:**
 
 1. El sistema muestra un mensaje en español que indica que la inscripción al taller ya cerró.
@@ -105,4 +105,4 @@ Toda inscripción creada queda en estado vigente.
 
 ### BR-005: Inscripción hasta la fecha límite
 
-Se inscribe hasta la fecha límite de inscripción del taller, inclusive. Solo se ofrecen y aceptan talleres con la inscripción abierta: abiertos y con la fecha actual menor o igual que la fecha límite de inscripción.
+Se inscribe hasta la fecha límite de inscripción del taller, inclusive. Solo se ofrecen y aceptan talleres con la inscripción abierta: abiertos y con la fecha actual menor o igual que la fecha límite de inscripción. Si al confirmar el taller ya no tiene la inscripción abierta, porque venció la fecha límite o porque el bedel la cerró (UC-005), no se inscribe y se informa con el mismo mensaje.
