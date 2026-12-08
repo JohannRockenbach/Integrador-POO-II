@@ -3,6 +3,8 @@ package edu.unam.talleres;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import java.time.LocalDate;
+
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.BeforeAll;
@@ -93,6 +95,14 @@ class ArquitecturaTest {
                 .should().dependOnClassesThat()
                 .resideInAnyPackage("org.springframework..", "gg.jte..")
                 .because("ADR-002: el dominio no depende de Spring ni de JTE")
+                .check(clases);
+    }
+
+    @Test
+    void elModeloNoLeeElReloj() {
+        noClasses().that().resideInAPackage("..modelo..")
+                .should().callMethod(LocalDate.class, "now")
+                .because("ADR-010: la fecha actual llega por parámetro y las entidades no leen el reloj")
                 .check(clases);
     }
 }
