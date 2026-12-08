@@ -85,6 +85,7 @@ public class Taller {
 
     // UC-002 BR-005: la inscripción está abierta si el taller está abierto y la fecha actual
     // no supera la fecha límite de inscripción, inclusive.
+    // UC-005 BR-004: un taller cerrado no recibe inscripciones.
     public boolean inscripcionAbierta(LocalDate fechaActual) {
         return estado == EstadoTaller.ABIERTO && !fechaActual.isAfter(fechaLimiteInscripcion);
     }
@@ -94,6 +95,16 @@ public class Taller {
         if (!inscripcionAbierta(fechaActual)) {
             throw new InscripcionException("La inscripción al taller ya cerró.");
         }
+    }
+
+    // UC-005 BR-002: solo se cierra la inscripción de un taller con la inscripción abierta.
+    // UC-005 BR-003: el cierre solo cambia el estado del taller; no modifica sus inscripciones.
+    // UC-005 BR-004: el taller cerrado no vuelve a abrirse; no hay operación para reabrirlo.
+    public void cerrar(LocalDate fechaActual) {
+        if (!inscripcionAbierta(fechaActual)) {
+            throw new TallerException("El taller ya no tiene la inscripción abierta.");
+        }
+        this.estado = EstadoTaller.CERRADO;
     }
 
     public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado) {
