@@ -1,0 +1,44 @@
+Comando: /use-case-spec UC-007 (nuevo) Consultar el resumen de talleres, segÃºn FR-007 y docs/vision.md. Actor Bedel; es la pantalla de inicio en /. Flujo principal: el bedel abre el inicio y el sistema muestra tres indicadores (Talleres abiertos, Inscriptos vigentes, PrÃ³ximos cierres) y la tabla Estado de los talleres con las columnas Taller, Fecha lÃ­mite, Cupo y Estado. Alternativo A1: no hay talleres cargados, muestra el mensaje "TodavÃ­a no hay talleres cargados." y los indicadores en cero. Reglas: la inscripciÃ³n abierta es la de UC-002 BR-005; un taller cierra pronto si tiene la inscripciÃ³n abierta y faltan 5 dÃ­as o menos para su fecha lÃ­mite, contando el mismo dÃ­a; el estado mostrado es Abierto, Cierra pronto o Cerrado (cerrado por el bedel o con la fecha lÃ­mite vencida); Talleres abiertos cuenta todos los de inscripciÃ³n abierta, incluidos los que cierran pronto; Inscriptos vigentes cuenta las inscripciones vigentes de todos los talleres; PrÃ³ximos cierres cuenta los que cierran pronto; la tabla muestra todos los talleres, primero los de inscripciÃ³n abierta y despuÃ©s los cerrados, cada grupo por fecha lÃ­mite ascendente; la fecha se muestra dd/mm/aaaa y el cupo como vigentes / cupo. La consulta no modifica datos. No cambies otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-08 20:13:21
+Fin: 2026-12-08 20:14:18  cÃ³digo de salida: 0
+
+[Glob] docs/**/*
+[Bash] cat docs/requirements.md docs/glossary.md docs/vision.md docs/use_cases.puml; cat docs/use_cases/UC-002-*.md; cat .claude/skills/use-case-spec/references/use-case.md; git status --short
+[Bash] cat docs/pantalla.md; grep -rniE 'portada|inicio de la aplicación|pantalla de inicio|"/"|`/`|orden|alfab' docs/adr docs/use_cases docs/entity_model.md; grep -rnE 'OrderBy|order by|@GetMapping\("/?"\)' src/main/java
+[Grep] portada|pantalla de inicio|`/`|orden|alfab|OrderBy|Mapping\("/?"\)
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\pantalla.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-004.md
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-007-consultar-el-resumen-de-talleres.md
+[Bash] python .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-007-consultar-el-resumen-de-talleres.md
+Ya escribí `UC-007`. El validador pide una aprobación y no se ejecutó, así que reviso a mano el nombre del archivo y la lista de control.
+
+[Glob] docs/use_cases/UC-007*
+Creé `docs/use_cases/UC-007-consultar-el-resumen-de-talleres.md` en estado `Draft`, con el flujo principal, A1 y siete reglas de negocio. No cambié otros archivos ni hice commit.
+
+El validador del skill **no se ejecutó** porque el comando pedía aprobación. Revisé a mano el nombre del archivo y la estructura. Para validarlo:
+
+```
+python .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-007-consultar-el-resumen-de-talleres.md
+```
+
+**Antes de implementar: UC-007 contradice a ADR-004.** Esa ADR dice que "ningún caso de uso ocupa `/`" y que la pantalla de inicio "ya está hecha. No es un caso de uso y no se reimplementa". Escribí la especificación como la pediste, pero hace falta una ADR nueva (ADR-018) que reemplace esa decisión. Puedo redactarla si el equipo está de acuerdo.
+
+**Otras diferencias con la documentación actual:**
+- **Diagrama:** `docs/use_cases.puml` todavía no tiene UC-007. Se agrega con `/use-case-diagram`.
+- **Glosario:** "Taller cerrado" es solo el que cerró el bedel, pero el estado "Cerrado" de la tabla incluye también los de fecha límite vencida. BR-003 lo define así; conviene aclararlo en el glosario.
+
+**Supuestos para confirmar:**
+- **"Contando el mismo día":** un taller cierra pronto si de hoy a la fecha límite hay entre 0 y 5 días. Si hoy es 08/12, entra el 13/12 y no el 14/12.
+- **Empates en la tabla:** los talleres con la misma fecha límite van en orden de alta, como en las otras listas del código. No lo habías indicado.
+- **Sin talleres:** se ven los indicadores en cero y el mensaje, sin la tabla.
+
+El siguiente paso sería `/spec-review UC-007` antes de pasarlo a `Reviewed`.
+
+Sobre los dos avisos de diseño: dejé ambos como estaban, sin corregirlos ni suprimirlos.
+
+- `code.html` y `diseño front/code.html` (`flat-type-hierarchy`): no los toqué en esta tarea y pueden ser anteriores. Pediste no cambiar otros archivos, y guardar una excepción también modificaría la configuración del proyecto.
+
+El único archivo que creé sigue siendo la especificación de UC-007.
+
+SesiÃ³n: c49e912b-aa11-43ef-99cb-c28396086559
