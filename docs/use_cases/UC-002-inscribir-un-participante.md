@@ -110,3 +110,11 @@ Se inscribe hasta la fecha límite de inscripción del taller, inclusive. Solo s
 ### BR-006: Largo de los datos
 
 El nombre del participante admite hasta 100 caracteres y el documento hasta 9, sin contar los espacios de los extremos. Un dato que supera su máximo es inválido y se aplica A1: el mensaje en español indica cuál es el dato inválido y los datos ingresados no se pierden.
+
+### BR-007: Formato del documento
+
+El documento admite solo dígitos, entre 7 y 9, sin contar los espacios de los extremos. El largo máximo de BR-006 se controla primero. Un documento que no cumple el formato es inválido y se aplica A1 con el mensaje "El documento admite solo números, entre 7 y 9 dígitos.".
+
+### BR-008: Nombre del participante
+
+El nombre del participante admite solo letras (incluidas las acentuadas y la ñ), espacios, apóstrofos y guiones, con al menos una letra. Un nombre que no cumple es inválido y se aplica A1 con el mensaje "El nombre admite solo letras, espacios, apóstrofos y guiones.". El nombre se guarda sin espacios en los extremos, con un solo espacio entre palabras, y con la primera letra en mayúscula y el resto en minúscula en cada palabra y después de cada guion o apóstrofo.

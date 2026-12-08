@@ -1,0 +1,35 @@
+Comando: /use-case-spec UC-002 AgregÃ¡ solo las reglas de negocio BR-007 y BR-008, segÃºn docs/adr/ADR-015.md. BR-007 formato del documento: admite solo dÃ­gitos, entre 7 y 9, sin contar los espacios de los extremos; el largo mÃ¡ximo de BR-006 se controla primero; si no cumple se aplica A1 con el mensaje "El documento admite solo nÃºmeros, entre 7 y 9 dÃ­gitos.". BR-008 nombre del participante: admite solo letras (incluidas las acentuadas y la Ã±), espacios, apÃ³strofos y guiones, con al menos una letra; si no cumple se aplica A1 con el mensaje "El nombre admite solo letras, espacios, apÃ³strofos y guiones.". El nombre se guarda sin espacios en los extremos, con un solo espacio entre palabras, y con la primera letra en mayÃºscula y el resto en minÃºscula en cada palabra y despuÃ©s de cada guion o apÃ³strofo. No cambies nada mÃ¡s del caso de uso ni otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-08 19:06:45
+Fin: 2026-12-08 19:07:48  cÃ³digo de salida: 0
+
+[Glob] docs/**/*
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-015.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\glossary.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\requirements.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases.puml
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\entity_model.md
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && PYTHONIOENCODING=utf-8 python .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md; echo "exit=$?"; git diff --stat; git status --short
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md
+Agregué BR-007 y BR-008 a UC-002. El validador del skill necesita aprobación y no pudo ejecutarse, así que reviso el formato leyendo el archivo.
+
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+Agregué **BR-007 (formato del documento)** y **BR-008 (nombre del participante)** al final de `docs/use_cases/UC-002-inscribir-un-participante.md`, con tus mensajes textuales. No cambié nada más y no hice commit.
+
+**El validador del skill no se ejecutó** porque el comando requería aprobación. Releí las reglas nuevas y la numeración sigue sin saltos (BR-001 a BR-008), pero eso no reemplaza al validador. Podés correrlo así:
+
+```
+python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md
+```
+
+**Estado:** sigue en `Approved`. Las dos reglas son nuevas y en esta corrida no toqué el código.
+
+**Dos casos que las reglas no aclaran** (no agregué nada sobre ellos):
+- **Largo del nombre:** BR-006 solo descuenta los espacios de los extremos. Por eso, un nombre que pasa de 100 caracteres por tener espacios dobles en el medio se rechaza, aunque al normalizarlo entraría.
+- **Apóstrofo tipográfico (`’`):** no dice si vale igual que el recto (`'`). Algunos teclados y Word escriben el tipográfico, así que conviene definirlo antes de implementar.
+
+Los siguientes pasos serían `/spec-review UC-002` y después `/implement UC-002`.
+
+SesiÃ³n: 5bac0424-b3f3-47bf-b132-f70b347d4d00
