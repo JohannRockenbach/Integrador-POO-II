@@ -1,0 +1,61 @@
+Comando: /use-case-spec UC-006
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 16:23:12
+Fin: 2026-12-08 16:26:25  código de salida: 0
+
+[engram_mem_current_project]  -> completed
+[bash] ls docs/ && echo "---UC DIR---" && ls docs/use_cases/ 2>/dev/null && echo "---ADR---" && ls docs/adr 2>/dev/null -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases.puml -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-006-editar-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/requirements.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/glossary.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/entity_model.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md -> completed
+[bash] ls -R /home/johann/Escritorio/Facultad/Integrador\ POO\ II/.opencode/skills/use-case-spec -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/use-case-spec/references/use-case.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-002-inscribir-un-participante.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-004-consultar-inscriptos.md -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && for f in docs/adr/*.md; do echo "=== $f"; head -5 "$f"; done -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-003-cancelar-una-inscripcion.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-013.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/use-case-spec/scripts/validate_use_case.py -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/use-case-spec/references/clarify-checklist.md -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && find src -type f | sort && echo "---" && git log --oneline -8 && git status --short -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ls registro/ | tail -20 && echo "=== 052 ===" && cat registro/052-use-case-spec-UC-006.txt -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/registro/051-spec-review-UC-006.txt -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-014.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-010.md -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && grep -n -i "edici\|editar\|cerrad" docs/pantalla.md | head -40 -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-006-editar-un-taller.md -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-006-editar-un-taller.md; echo "EXIT:$?" && ls docs/use_cases/ -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs --only UC-006; echo "EXIT:$?" -> completed
+Actualicé `docs/use_cases/UC-006-editar-un-taller.md`. Validadores en verde:
+
+```
+validate_use_case.py --strict → 0 errores, 0 warnings
+spec_lint.py --only UC-006   → 0 errores, 0 warnings
+```
+
+**Qué resolví de la revisión previa (`/spec-review UC-006`)**
+
+1. **Regla de la fecha de alta** — ahora se valida contra la `fechaAlta` guardada del taller (ADR-014), no contra la fecha actual. La postcondición "conserva su fecha de alta" queda respaldada por el modelo de entidades, que ya la persiste.
+2. **Duplicación de reglas** — `BR-002` ya no reescribe los límites del alta: remite a `UC-001 BR-001` y `UC-001 BR-002` y solo agrega el delta del caso de uso (validación contra la fecha de alta guardada y el máximo de 100 caracteres del nombre, sin atribuírselo a UC-001).
+3. **Anclaje de A1** — pasó a `(step 7)`, que es donde el sistema valida y guarda; el flujo vuelve al paso 5.
+4. **Infos** — el paso 2 ahora dice explícitamente que se listan talleres abiertos y cerrados; A3 define "el taller cambió" como que sus datos o su estado ya no son los que mostró el formulario.
+
+**Clarified:** ninguna pregunta; todas las decisiones salen de `requirements.md`, `glossary.md`, `entity_model.md` y ADR-013/014.
+
+**Assumed:**
+- UC-006 paso 2: se listan todos los talleres (ADR-014 permite editar cualquiera, en cualquier momento).
+- UC-006 BR-001: se puede editar un taller cerrado y uno cuya fecha límite ya pasó.
+- UC-006 BR-005 (nueva): la fecha límite editada puede quedar en el pasado si sigue siendo posterior a la fecha de alta; el taller sigue abierto pero deja de admitir inscripciones (`UC-002 BR-005`).
+- UC-006 sigue en `Draft`: no me autoevalúo; corresponde `/spec-review UC-006` antes de pasarlo a `Reviewed`.
+
+**Open:**
+- `UC-001` no declara el máximo de 100 caracteres del nombre del taller (solo lo hace `entity_model.md`). Es un hueco de UC-001, no de UC-006: handoff a `/use-case-spec UC-001`.
+- Engram resolvió el proyecto como ambiguo (`integrador poo ii` vs `integrador-poo-ii`), así que no leí ni guardé memoria.
+
+Siguiente paso sugerido: `/spec-review UC-006`.
+
+Sesión: ses_da8e3d063ffe6Ju1n3j3FuBJKV
