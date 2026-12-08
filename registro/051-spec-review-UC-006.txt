@@ -1,0 +1,70 @@
+Comando: /spec-review UC-006
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 16:16:06
+Fin: 2026-12-08 16:19:34  código de salida: 0
+
+[engram_mem_current_project]  -> completed
+[bash] python3 "scripts/spec_lint.py" --docs docs --only UC-006; echo "EXIT:$?" -> completed
+[bash] ls docs docs/use_cases docs/test_cases 2>/dev/null -> completed
+[bash] python3 ".opencode/skills/spec-review/scripts/spec_lint.py" --docs docs --only UC-006; echo "EXIT:$?" -> completed
+[bash] ls .opencode/skills/spec-review/references; echo ---; ls .opencode/skills/spec-review/scripts -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-006-editar-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/spec-review/references/review-checklist.md -> completed
+[bash] wc -l docs/requirements.md docs/entity_model.md docs/glossary.md docs/use_cases.puml docs/use_cases/*.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/requirements.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/entity_model.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/glossary.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases.puml -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-002-inscribir-un-participante.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-003-cancelar-una-inscripcion.md -> completed
+[bash] ls docs/adr; echo ---; grep -rn "fecha de alta\|fechaAlta\|fecha_alta" docs --include=*.md --include=*.puml --include=*.sql --include=*.java -i | head -40 -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-010.md -> completed
+[bash] grep -rln "edici\|editar\|UC-006\|optimista\|version" docs/adr | sort -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-013.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-009.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-003.md -> completed
+[bash] python3 ".opencode/skills/spec-review/scripts/spec_lint.py" --docs docs; echo "EXIT:$?"; ls docs/test_cases 2>&1 -> completed
+[bash] grep -rn "nombre" docs/adr/*.md | head -20; echo ---; grep -rn "100" docs/adr/*.md | head -20 -> completed
+[bash] wc -l docs/pantalla.md; sed -n 1,120p docs/pantalla.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-011.md -> completed
+## Spec Review: UC-006
+
+**Lint:** 0 errors, 0 warnings, 0 infos, 0 suppressed by baseline — does not block the build (exit 0)
+**Semantic:** 3 warnings, 2 infos — advisory
+
+### Lint findings (deterministic)
+
+```text
+$ python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs --only UC-006
+0 error(s), 0 warning(s), 0 info(s), 0 suppressed by baseline
+```
+
+(exit code 0)
+
+### Semantic findings (advisory)
+
+| Severity | File:Line | Element | Check | Finding |
+|----------|-----------|---------|-------|---------|
+| warning | docs/use_cases/UC-006-editar-un-taller.md:93 | UC-006 BR-002 | Contradiction | Requires `fecha de alta < fecha límite` on save, but ADR-010 makes *fecha de alta* a non-persisted value and BR-001 forbids editing it: an edit cannot recover the original date, and using the current date rejects corrections once the *fecha límite* has passed. The success postcondition (line 76, "conserva su fecha de alta") promises to preserve a value the entity model does not store. |
+| warning | docs/use_cases/UC-006-editar-un-taller.md:93 | UC-006 BR-002 | Duplication | Restates UC-001 BR-001/BR-002 inline and credits them with "hasta 100 caracteres"; neither UC-001 rule states that limit (only `entity_model.md` `TALLER.nombre` does), so a UC-001 test would not check it and the two wordings already differ. |
+| warning | docs/use_cases/UC-006-editar-un-taller.md:32 | UC-006 A1 | Completeness | Trigger references step 6 (the bedel confirms), but BR-002 validates "Al guardar" (step 7) and the flow returns to step 5; UC-001 A1 and UC-002 A1 anchor validation at the data-entry step. A test cannot tell when the message appears. |
+| info | docs/use_cases/UC-006-editar-un-taller.md:21 | UC-006 step 2 | Ambiguity | "muestra los talleres existentes" does not say whether `CERRADO` talleres are listed, although BR-004 implies they can be edited. |
+| info | docs/use_cases/UC-006-editar-un-taller.md:48 | UC-006 A3 | Ambiguity | "la edición no puede decidirse sobre datos actualizados" does not define what counts as "el taller cambió" (any field, any version bump). |
+
+Part B is not deterministic: a second run may phrase or rank these differently.
+
+### Verdict
+
+**Ready for Approved:** no — 3 open semantic warnings; Part A passes (exit 0).
+
+The warnings to settle first are the `fecha de alta` rule (it cannot be evaluated for an existing taller as specified) and the repeated UC-001 rules inside BR-002. The A1 step anchor is a smaller but concrete inconsistency.
+
+### Handoff
+
+`/use-case-spec UC-006` addresses the three warnings (and the two infos if you want them). Finding 1 needs a product decision first: does an edit validate its `fecha límite` against the current date (then the postcondition must change) or against the original alta date (then it must be persisted, which contradicts ADR-010 §22/§38 and needs a new ADR replacing it)?
+
+Nota: Engram resolvió el proyecto como ambiguo (`integrador poo ii` vs `integrador-poo-ii`); no usé memoria en esta revisión.
+
+Sesión: ses_da8ea529effemNwW5SsDS174iy
