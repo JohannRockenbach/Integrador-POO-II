@@ -12,7 +12,7 @@ import edu.unam.talleres.modelo.TallerException;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pruebas unitarias de la entidad Taller: cada regla de UC-001, UC-002 y sus
+ * Pruebas unitarias de la entidad Taller: cada regla de UC-001, UC-002, UC-005 y sus
  * casos borde, sin base de datos ni contexto de Spring (ADR-002).
  *
  * La fecha de alta se pasa como parámetro (ADR-010), así que las pruebas no
@@ -199,5 +199,62 @@ class TallerTest {
         assertThatThrownBy(() -> unTaller(1).inscribir("Ana Pérez", "30111222", 1, true))
                 .isInstanceOf(InscripcionException.class)
                 .hasMessage("El taller ya no tiene lugar.");
+    }
+
+    @UseCase(id = "UC-005", businessRules = { "BR-002" })
+    @Test
+    void cerrarDejaLaInscripcionCerradaAntesDeLaFechaLimite() {
+        Taller taller = unTaller(5);
+
+        taller.cerrar(HOY);
+
+        assertThat(taller.inscripcionAbierta(HOY)).isFalse();
+    }
+
+    @UseCase(id = "UC-005", businessRules = { "BR-002" })
+    @Test
+    void cerrarSeAceptaElMismoDiaDeLaFechaLimite() {
+        Taller taller = unTaller(5);
+
+        taller.cerrar(limite());
+
+        assertThat(taller.inscripcionAbierta(limite())).isFalse();
+    }
+
+    @UseCase(id = "UC-005", scenario = "A2: El taller ya no tiene la inscripción abierta",
+            businessRules = { "BR-002" })
+    @Test
+    void cerrarSeRechazaSiVencioLaFechaLimiteYNoCambiaElEstado() {
+        Taller taller = unTaller(5);
+
+        assertThatThrownBy(() -> taller.cerrar(limite().plusDays(1)))
+                .isInstanceOf(TallerException.class)
+                .hasMessage("El taller ya no tiene la inscripción abierta.");
+        // Con una fecha dentro del plazo sigue abierta: el rechazo no lo cerró.
+        assertThat(taller.inscripcionAbierta(limite())).isTrue();
+    }
+
+    @UseCase(id = "UC-005", scenario = "A2: El taller ya no tiene la inscripción abierta",
+            businessRules = { "BR-002", "BR-004" })
+    @Test
+    void cerrarSeRechazaSiElTallerYaEstabaCerrado() {
+        Taller taller = unTaller(5);
+        taller.cerrar(HOY);
+
+        assertThatThrownBy(() -> taller.cerrar(HOY))
+                .isInstanceOf(TallerException.class)
+                .hasMessage("El taller ya no tiene la inscripción abierta.");
+        assertThat(taller.inscripcionAbierta(HOY)).isFalse();
+    }
+
+    @UseCase(id = "UC-005", businessRules = { "BR-004" })
+    @Test
+    void elTallerCerradoRechazaLaInscripcion() {
+        Taller taller = unTaller(5);
+        taller.cerrar(HOY);
+
+        assertThatThrownBy(() -> taller.controlarInscripcionAbierta(HOY))
+                .isInstanceOf(InscripcionException.class)
+                .hasMessage("La inscripción al taller ya cerró.");
     }
 }
