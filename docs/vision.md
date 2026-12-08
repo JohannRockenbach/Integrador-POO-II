@@ -4,21 +4,21 @@ En la facultad, la inscripción a los talleres de extensión se anota en papel o
 
 # La visión
 
-Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar y consultar la lista debe poder hacerse desde la bedelía, sin planillas.
+Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar, cerrar la inscripción y consultar la lista debe poder hacerse desde la bedelía, sin planillas.
 
 # Quiénes participan
 
 La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.
 
-- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente y consulta los inscriptos de un taller.
+- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente, cierra la inscripción de un taller y consulta los inscriptos de un taller.
 
 # Los talleres
 
-Cada taller tiene nombre, fecha y cupo. El cupo es un entero mayor que cero. Al darlo de alta, el taller nace abierto y puede recibir inscripciones.
+Cada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. La fecha de alta es anterior a la fecha límite, y la fecha límite no supera la fecha de inicio. Al darlo de alta, el taller nace abierto y puede recibir inscripciones hasta su fecha límite, inclusive.
 
 # La inscripción
 
-El bedel inscribe a un participante, con nombre y documento, en un taller abierto que todavía tiene lugar.
+El bedel inscribe a un participante, con nombre y documento, en un taller con la inscripción abierta que todavía tiene lugar.
 
 Reglas:
 
@@ -32,3 +32,7 @@ El bedel cancela una inscripción vigente. El lugar vuelve al cupo. La inscripci
 # La consulta
 
 El bedel consulta los inscriptos de un taller para saber quién sigue vigente.
+
+# El cierre de la inscripción
+
+El bedel cierra la inscripción de un taller antes de su fecha límite, por ejemplo cuando ya no quiere recibir más participantes. Un taller cerrado no recibe inscripciones y no vuelve a abrirse. Las inscripciones que ya tiene siguen vigentes: se pueden cancelar y consultar como siempre. Solo se cierra un taller que todavía tiene la inscripción abierta.
