@@ -1,0 +1,62 @@
+Comando: /implement UC-002
+Modelo: sonnet
+Inicio: 2026-12-08 19:10:23
+Fin: 2026-12-08 19:16:23  cÃ³digo de salida: 0
+
+[Skill] 
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\skills-siempre-con-ejecutar-sh.md
+[Bash] git ls-files | grep -v '^registro/' | head -150; echo ---; git status --short; echo; cat ejecutar.sh; echo ---; cat registro/063-implement-UC-002.txt; echo ---; git log -8 --format='%h %ad %s' --date=iso | cut -c1-150
+[Bash] cat docs/use_cases/UC-002-inscribir-un-participante.md; echo ---ADR015; cat docs/adr/ADR-015.md; echo ---GL; cat docs/glossary.md; echo ---ER; cat docs/entity_model.md; echo ---P; cat docs/pantalla.md
+[Bash] cd src/main; cat java/edu/unam/talleres/modelo/Inscripcion.java java/edu/unam/talleres/modelo/InscripcionException.java java/edu/unam/talleres/modelo/Taller.java java/edu/unam/talleres/servicio/InscripcionService.java java/edu/unam/talleres/servicio/InscripcionTransaccional.java java/edu/unam/talleres/controlador/InscripcionController.java java/edu/unam/talleres/dto/FormularioInscripcion.java java/edu/unam/talleres/dto/TallerOpcion.java java/edu/unam/talleres/repositorio/InscripcionRepository.java java/edu/unam/talleres/UseCase.java; ls -R jte resources; cat jte/inscripcion*/*.jte jte/inscribir/*.jte; cat resources/application*.properties
+[Bash] cat docs/adr/ADR-0{01,02,03,04,05,06,07,08,09,10,11,12,13,14}.md; echo ---REQ; cat docs/requirements.md
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && cat docs/adr/*.md; echo ---REQ; cat docs/requirements.md; echo; ls -R src/test; grep -rnE 'documento|nombre|Inscripcion\(|inscribir\(|#nombre|#documento|"Nombre"|"Documento"' src/test/java | grep -vE 'new Taller\(' 
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\08d068fe-7aac-4c3d-aa1a-33b72df1b120\tool-results\b042kzq7s.txt
+Releí el caso (`Approved`), las ADR y el código. Solo faltan BR-007 y BR-008 (ADR-015) en `Inscripcion`, así que las agrego ahí y compilo.
+
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Bash] ./mvnw -q test-compile 2>&1 | tail -30; echo "compile exit ${PIPESTATUS[0]}"; ./mvnw -q test 2>&1 | grep -E 'Tests run:|FAIL|ERROR\]|expected|but was' | head -60
+[Bash] ./mvnw -q test-compile
+[Bash] ./mvnw test
+[Bash] cat target/surefire-reports/*.txt; cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && git status --short
+[Bash] ls -la . ; git log -3 --format='%h %ad %an %s' --date=iso -- DISENO.md | cut -c1-120; git diff --stat HEAD; git log -1 --format='%h %s' | cut -c1-60; grep -rn 'DISENO' src pom.xml ejecutar.sh .claude/settings.json
+[Bash] if [ ! -e DISENO.md ]; then git restore DISENO.md; fi; git status --short; git diff --stat HEAD
+[Bash] git status --short
+Implementé BR-007 y BR-008 de UC-002 en `src/main/java/edu/unam/talleres/modelo/Inscripcion.java`. Compila, pero **fallan 2 pruebas**, y **`DISENO.md` aparece borrado**.
+
+**`DISENO.md`: revisalo antes de seguir**
+
+Yo no lo borré. Quise restaurarlo, pero `git restore` requiere una aprobación que no tengo en esta corrida, así que **el commit que hace `ejecutar.sh` va a incluir el borrado**. Si no fue a propósito, se recupera así:
+
+```bash
+git restore --source=8c0702c -- DISENO.md
+git add DISENO.md
+git commit -m "Recupera DISENO.md"
+```
+
+**Qué cambió**
+- **Documento (BR-007):** solo dígitos, entre 7 y 9. El máximo de BR-006 se controla primero.
+- **Nombre (BR-008):** solo letras, espacios, apóstrofos y guiones, con al menos una letra. Se guarda normalizado: `  maría   o'connor ` queda `María O'Connor`.
+- **Sin otros cambios:** no toqué el controlador, la plantilla ni el esquema, como pide ADR-015.
+
+Dos decisiones mías:
+- Acepto letras de cualquier alfabeto.
+- Una tilde que llega separada de su letra (puede pasar al pegar texto) se une antes de validar, para no rechazar el nombre.
+
+**Pruebas**
+
+Corrí `./mvnw test`; las de Playwright no las corrí. Las 2 fallas están en `InscripcionTest`:
+- `aceptaUnNombreDe100CaracteresYUnDocumentoDe9`
+- `losEspaciosDeLosExtremosNoCuentanParaElLargo`
+
+Las dos esperan 100 letras `a` en minúscula y ahora la primera se guarda en mayúscula, como pide BR-008. El resto pasa. No edité las pruebas: les corresponde a `spring-boot-test`, que además tiene que cubrir las dos reglas nuevas.
+
+**Para revisar**
+
+El cupo y los duplicados se controlan antes que el formato de los datos, y ya era así antes de este cambio. Con el taller completo y un documento mal escrito, el bedel ve "El taller ya no tiene lugar." y no el error del documento. Si A1 tiene que ir primero, conviene aclararlo con `/use-case-spec UC-002`.
+
+Siguiente: `/spring-boot-test UC-002`
+
+SesiÃ³n: 08d068fe-7aac-4c3d-aa1a-33b72df1b120

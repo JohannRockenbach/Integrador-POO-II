@@ -1,5 +1,8 @@
 package edu.unam.talleres.modelo;
 
+import java.text.Normalizer;
+import java.util.regex.Pattern;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,6 +17,10 @@ import jakarta.persistence.SequenceGenerator;
 
 @Entity
 public class Inscripcion {
+
+    private static final Pattern CARACTERES_DEL_NOMBRE = Pattern.compile("[\\p{L} '\\u2019-]+");
+
+    private static final Pattern FORMATO_DEL_DOCUMENTO = Pattern.compile("[0-9]{7,9}");
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "inscripcion_seq")
@@ -57,10 +64,39 @@ public class Inscripcion {
             throw new InscripcionException("El documento admite hasta 9 caracteres.");
         }
         this.taller = taller;
-        this.nombre = nombre.strip();
-        this.documento = documento.strip();
+        this.nombre = nombreNormalizado(nombre);
+        this.documento = documentoValido(documento);
         // UC-002 BR-004: la inscripción nace vigente.
         this.estado = EstadoInscripcion.VIGENTE;
+    }
+
+    // UC-002 BR-008: el nombre admite solo letras, espacios, apóstrofos (recto o tipográfico) y
+    // guiones, con al menos una letra. Se guarda sin espacios en los extremos, con un solo espacio
+    // entre palabras y con mayúscula inicial en cada palabra y después de cada guion o apóstrofo.
+    private static String nombreNormalizado(String nombre) {
+        // NFC: una letra acentuada puede llegar como letra más tilde combinable.
+        String limpio = Normalizer.normalize(nombre.strip(), Normalizer.Form.NFC);
+        if (!CARACTERES_DEL_NOMBRE.matcher(limpio).matches() || limpio.codePoints().noneMatch(Character::isLetter)) {
+            throw new InscripcionException("El nombre admite solo letras, espacios, apóstrofos y guiones.");
+        }
+        StringBuilder resultado = new StringBuilder();
+        boolean inicioDePalabra = true;
+        for (int caracter : limpio.replaceAll(" +", " ").codePoints().toArray()) {
+            resultado.appendCodePoint(
+                    inicioDePalabra ? Character.toUpperCase(caracter) : Character.toLowerCase(caracter));
+            // Lo que no es letra (espacio, apóstrofo o guion) separa palabras.
+            inicioDePalabra = !Character.isLetter(caracter);
+        }
+        return resultado.toString();
+    }
+
+    // UC-002 BR-007: el documento admite solo dígitos, entre 7 y 9, sin contar los espacios de los extremos.
+    private static String documentoValido(String documento) {
+        String limpio = documento.strip();
+        if (!FORMATO_DEL_DOCUMENTO.matcher(limpio).matches()) {
+            throw new InscripcionException("El documento admite solo números, entre 7 y 9 dígitos.");
+        }
+        return limpio;
     }
 
     public Long getId() {
