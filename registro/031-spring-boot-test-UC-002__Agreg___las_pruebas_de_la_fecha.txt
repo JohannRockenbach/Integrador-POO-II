@@ -1,0 +1,28 @@
+Comando: /spring-boot-test UC-002. Agregá las pruebas de la fecha límite (BR-005, A6) usando RelojFijo como el resto de las pruebas: el listado solo ofrece talleres con la inscripción abierta, se inscribe el mismo día de la fecha límite (borde inclusive), el día siguiente se rechaza con el mensaje de A6 y no se crea la inscripción. No cambies las pruebas existentes.
+Modelo: sonnet
+Inicio: 2026-12-08 11:02:45
+Fin: 2026-12-08 11:03:33  código de salida: 0
+
+Voy a leer la especificación y las pruebas existentes.
+
+[Bash] cat docs/use_cases/UC-002-*.md && find src -name '*.java' | grep -iE 'reloj|UC002|UseCase' && ls docs/adr docs/**/adr 2>/dev/null
+[Bash] cat src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteTest.java src/test/java/edu/unam/talleres/RelojFijo.java src/main/java/edu/unam/talleres/ConfiguracionReloj.java; git status --short; grep -rn "cerr" src/main --include=*.java | head
+[Bash] sed -n 1,120p src/main/java/edu/unam/talleres/modelo/Taller.java; cat src/main/java/edu/unam/talleres/UseCase.java | tail -15; grep -n "abiert\|Abiert" -r src/main --include=*.java --include=*.jte | head -20
+[Write] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002FechaLimiteTest.java
+[Bash] ./mvnw -q test -Dtest='UC002FechaLimiteTest' 2>&1 | tail -30
+[Bash] ./mvnw -q test -Dtest=UC002FechaLimiteTest
+Escribí las tres pruebas nuevas, pero no las pude correr: Maven me pidió aprobación y no hay forma de dársela en esta sesión. Corré `./mvnw verify` para confirmar que pasan.
+
+La especificación UC-002 está en `Approved`, así que se puede probar. Las pruebas están en `src/test/java/edu/unam/talleres/UC002FechaLimiteTest.java`, una clase nueva con `@Import(RelojFijo.class)`. No toqué las pruebas existentes.
+
+| Método | Qué verifica |
+|---|---|
+| `elListadoSoloOfreceLosTalleresConLaInscripcionAbierta` (BR-005) | Un taller con fecha límite futura y uno con fecha límite hoy aparecen en el formulario. Uno con fecha límite ayer no aparece. |
+| `seInscribeElMismoDiaDeLaFechaLimite` (BR-005) | Con fecha límite igual a `HOY`, la inscripción se crea, hay redirección y el mensaje es "Participante inscripto.". |
+| `elDiaSiguienteALaFechaLimiteMuestraMensajeYNoInscribe` (A6, BR-005) | Con fecha límite `HOY.minusDays(1)`, vuelve la vista con "La inscripción al taller ya cerró." y no se crea ninguna inscripción. |
+
+El constructor de `Taller` exige que la fecha límite sea posterior a la fecha de alta. Para que un taller pueda tener fecha límite igual o anterior a `HOY`, las pruebas lo dan de alta diez días antes. El reloj sigue fijo en `HOY`, así que no dependen del día en que corren.
+
+Siguiente: `/playwright-test UC-002` si querés la prueba de navegador. Si no, `/coverage-check UC-002`.
+
+Sesión: 7309cb48-7f65-4b3c-bbe2-52b655a30ea0
