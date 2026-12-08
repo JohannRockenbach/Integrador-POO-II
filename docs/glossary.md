@@ -14,6 +14,7 @@
 | Fecha de alta | Día en que el bedel da de alta el taller. Es la fecha actual del sistema y no se ingresa. | Fecha de creación |
 | Fecha límite de inscripción | Último día, inclusive, en que se admiten inscripciones a un taller. Es posterior a la fecha de alta y no supera la fecha de inicio. | Vencimiento, Cierre |
 | Inscripción abierta | Condición de un taller que admite inscripciones: está abierto y la fecha actual no supera su fecha límite de inscripción. | Habilitada |
+| Cierra pronto | Condición de un taller con la inscripción abierta al que le faltan cinco días o menos para su fecha límite de inscripción. | Por vencer |
 | Taller cerrado | Taller cuya inscripción el bedel cerró antes de su fecha límite. No recibe inscripciones y no vuelve a abrirse. | Bloqueado, Cancelado |
 | Cierre de la inscripción | Acción del bedel que pasa un taller de abierto a cerrado. No afecta a las inscripciones que el taller ya tiene. | Baja, Cancelación |
 | Edición del taller | Acción del bedel que corrige el nombre, la fecha de inicio, la fecha límite de inscripción o el cupo de un taller existente. Al guardar se validan las reglas del alta y el cupo no queda por debajo de las inscripciones vigentes. | Modificación, Actualización |

@@ -1,0 +1,35 @@
+Comando: /requirements ActualizÃ¡ docs/requirements.md y docs/glossary.md a partir de docs/vision.md: agregÃ¡ solo FR-007 (consultar el resumen de talleres en la portada) y el tÃ©rmino de glosario Cierra pronto. No cambies las demÃ¡s filas ni otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-08 20:12:46
+Fin: 2026-12-08 20:13:19  cÃ³digo de salida: 0
+
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\vision.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\requirements.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\glossary.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\.claude\skills\requirements\references\REFERENCE.md
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\requirements.md
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\glossary.md
+[Grep] ^\*\*(Status|Requirements):\*\*
+[Bash] git diff --stat; git status --short
+Agregué las dos filas que pediste, sin tocar las demás ni otros archivos:
+
+- **`docs/requirements.md`:** FR-007, "Consultar el resumen de talleres", con prioridad Medium y estado Open. Incluye los tres totales de la portada y la lista de talleres que describe la visión.
+- **`docs/glossary.md`:** "Cierra pronto", un taller con la inscripción abierta al que le faltan cinco días o menos para su fecha límite de inscripción. En *Avoid* puse "Por vencer"; la visión no pide evitar ningún sinónimo, así que podés quitarlo.
+
+La prioridad Medium la elegí yo, porque la visión no la indica. Las otras filas siguen en Open, que coincide con sus casos de uso (todos en Approved).
+
+**Hay un punto para decidir antes de especificar el caso de uso:** ¿qué estado muestra un taller cuya fecha límite ya pasó pero que el bedel nunca cerró?
+
+- La visión solo prevé tres estados: abierto, cierra pronto y cerrado.
+- Ese taller ya no tiene la inscripción abierta.
+- El glosario define "Taller cerrado" solo como el que el bedel cerró antes de la fecha límite.
+
+Recomiendo que la portada lo muestre como **cerrado**, porque ya no admite inscripciones. Habría que aclararlo en la visión o en una regla de negocio del caso de uso, para no confundirlo con el cierre que hace el bedel.
+
+FR-007 todavía no tiene caso de uso. No hice commit.
+
+Sobre los avisos del hook de diseño: no corregí ni suprimí nada.
+
+Dejo en pie los dos `flat-type-hierarchy`, en `code.html` y `diseño front/code.html`. No toqué esos archivos, el hook no sabe si el problema es anterior a esta sesión y pediste no cambiar nada fuera de los requisitos y el glosario. Tampoco agregué excepciones, porque no revisé si esa jerarquía de tamaños es intencional.
+
+SesiÃ³n: 0db9b24b-9f4c-4c8d-8b2e-5e0493bb1221

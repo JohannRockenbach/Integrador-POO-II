@@ -14,6 +14,7 @@ Project convention: user stories in Spanish as
 | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |
 | FR-005 | Cerrar la inscripción de un taller | Como bedel, quiero cerrar la inscripción de un taller antes de su fecha límite para que no reciba más inscripciones. | Medium | Open |
 | FR-006 | Editar un taller | Como bedel, quiero corregir el nombre, la fecha de inicio, la fecha límite de inscripción o el cupo de un taller cargado con error para que sus datos queden correctos sin perder las inscripciones vigentes. | High | Open |
+| FR-007 | Consultar el resumen de talleres | Como bedel, quiero ver en la portada cuántos talleres tienen la inscripción abierta, cuántas inscripciones vigentes hay, cuántos talleres cumplen la condición cierra pronto y la lista de todos los talleres con su fecha límite de inscripción, lugares ocupados sobre el cupo y estado (abierto, cierra pronto o cerrado) para que conozca la situación de los talleres al abrir la aplicación. | Medium | Open |
 
 ## Non-Functional Requirements
 
