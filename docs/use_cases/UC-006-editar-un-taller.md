@@ -7,7 +7,7 @@
 **Primary Actor:** Bedel  
 **Goal:** Corregir el nombre, la fecha de inicio, la fecha límite de inscripción o el cupo de un taller cargado con error sin perder las inscripciones vigentes  
 **Trigger:** El bedel detecta un dato incorrecto en un taller y solicita corregirlo  
-**Status:** Draft  
+**Status:** Approved
 
 **Requirements:** [FR-006, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
 
