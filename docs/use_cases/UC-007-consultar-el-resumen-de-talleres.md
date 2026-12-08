@@ -7,7 +7,7 @@
 **Primary Actor:** Bedel  
 **Goal:** Conocer la situación de los talleres desde la pantalla de inicio  
 **Trigger:** El bedel quiere saber en qué situación están los talleres  
-**Status:** Draft  
+**Status:** Approved  
 
 **Requirements:** [FR-007, NFR-001, C-001, C-002, C-003, C-004](../requirements.md)
 

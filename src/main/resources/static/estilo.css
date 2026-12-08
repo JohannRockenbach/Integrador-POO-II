@@ -151,6 +151,94 @@
     text-transform: uppercase;
 }
 
+/* Portada (ADR-018). El panel blanco no se usa: cada bloque es su propia tarjeta. */
+.panel:has(.portada-banner) {
+    background: transparent;
+    border: 0;
+    padding: 0;
+}
+
+.portada-banner {
+    background: var(--celeste);
+    border-radius: var(--bs-border-radius-lg);
+    margin-bottom: 1.5rem;
+    padding: 2rem;
+}
+
+.panel .portada-banner h1 {
+    border: 0;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0;
+}
+
+.portada-banner p {
+    margin: 0;
+}
+
+.indicador,
+.portada-tabla {
+    background: #fff;
+    border: 1px solid var(--celeste);
+    border-radius: var(--bs-border-radius-lg);
+    padding: 1.25rem;
+}
+
+.indicador {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    height: 100%;
+}
+
+.panel .indicador h2 {
+    font-size: 1.0625rem;
+    margin: 0;
+}
+
+.indicador .bi {
+    color: var(--teal);
+    font-size: 1.25rem;
+}
+
+.indicador-valor,
+.indicador-detalle {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+.indicador-valor {
+    color: var(--navy);
+    font-size: 2rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.indicador-detalle {
+    color: var(--tinta-suave);
+    font-size: 0.875rem;
+}
+
+.estado {
+    border-radius: var(--bs-border-radius);
+    color: #fff;
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.625rem;
+    white-space: nowrap;
+}
+
+.estado-abierto {
+    background: #2e6b4e;
+}
+
+.estado-pronto {
+    background: #8a5a00;
+}
+
+.estado-cerrado {
+    background: #5f6f7b;
+}
+
 @media (max-width: 768px) {
     .cuerpo {
         flex-direction: column;
