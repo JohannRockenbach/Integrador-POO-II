@@ -1,0 +1,39 @@
+Comando: /use-case-spec UC-005 (nuevo). Cerrar la inscripción de un taller, según FR-005, docs/vision.md y ADR-011 y ADR-012. Precondición: existe al menos un taller con la inscripción abierta. Flujo principal: el bedel solicita cerrar la inscripción; el sistema muestra los talleres con la inscripción abierta; el bedel elige el taller y confirma; el sistema deja el taller cerrado y muestra la confirmación. Alternativos: A1 no eligió taller (mensaje en español, vuelve al paso de elegir); A2 al confirmar el taller ya no tiene la inscripción abierta, porque venció la fecha límite o ya estaba cerrado (mensaje en español, termina); A3 el taller cambió durante la confirmación (mensaje en español, no se cierra nada, termina); A4 el bedel abandona. Reglas: se cierra un solo taller por vez; solo se cierra un taller con la inscripción abierta; el cierre no afecta a las inscripciones vigentes; un taller cerrado no vuelve a abrirse y no recibe inscripciones. Usá los términos del glosario (taller cerrado, cierre de la inscripción). No cambies otros casos de uso.
+Modelo: sonnet
+Inicio: 2026-12-08 11:20:00
+Fin: 2026-12-08 11:20:33  código de salida: 0
+
+Voy a leer las fuentes primero.
+
+[Bash] ls docs docs/use_cases docs/adr 2>/dev/null; cat docs/use_cases.puml docs/glossary.md docs/requirements.md; cat docs/use_cases/UC-002*.md
+[Bash] cat docs/adr/ADR-011* docs/adr/ADR-012* docs/vision.md; ls .claude/skills/use-case-spec/references
+[Write] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-005*.md; git status --short
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md
+Escribí `docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md`, pero **no pude correr el validador**. El comando pidió aprobación y esta sesión no es interactiva. Ejecutalo vos:
+
+```bash
+python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md
+```
+
+**Qué contiene**
+- Estado `Draft`, con requisitos FR-005, NFR-001, NFR-002 y C-001 a C-004.
+- El flujo principal tiene 5 pasos y coincide con lo que pediste.
+- Los flujos alternativos son:
+  - A1: no se eligió taller (paso 4), vuelve al paso 3.
+  - A2: el taller ya no tiene la inscripción abierta, porque venció o ya estaba cerrado (paso 4). Termina.
+  - A3: el taller cambió durante la confirmación (paso 5). Termina.
+  - A4: el bedel abandona (paso 3). Termina.
+- Las reglas son BR-001 a BR-004, una por cada regla que pediste.
+- Usé los términos del glosario (taller cerrado, cierre de la inscripción, inscripción abierta). No toqué otros casos de uso.
+
+**Supuestos**
+- El mensaje de A1 aparece cuando el bedel confirma sin haber elegido taller. Lo ubiqué en el paso 4, no en el 3, y por eso vuelve al paso 3.
+- El nombre del archivo sale de tu texto, porque `docs/use_cases.puml` todavía no tiene UC-005. Quité la tilde como en los otros archivos.
+
+**Pendiente**
+- **Diagrama:** falta agregar UC-005 a `docs/use_cases.puml`. Pasá por `/use-case-diagram`. Después conviene revisar que el nombre del archivo coincida.
+- **Revisión:** corré `/spec-review UC-005` antes de pasarlo a `Reviewed`.
+- **Archivo suelto:** hay uno sin trackear en `registro/` que no es mío. No lo toqué.
+
+Sesión: bb0dd94d-bcdd-4b01-9820-4ffbaeb9db0e
