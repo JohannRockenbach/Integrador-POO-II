@@ -4,13 +4,13 @@ En la facultad, la inscripción a los talleres de extensión se anota en papel o
 
 # La visión
 
-Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar, cerrar la inscripción y consultar la lista debe poder hacerse desde la bedelía, sin planillas.
+Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, editarlo, inscribir, cancelar, cerrar la inscripción y consultar la lista debe poder hacerse desde la bedelía, sin planillas.
 
 # Quiénes participan
 
 La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.
 
-- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente, cierra la inscripción de un taller y consulta los inscriptos de un taller.
+- **Bedel**: da de alta un taller, edita un taller, inscribe a un participante, cancela una inscripción vigente, cierra la inscripción de un taller y consulta los inscriptos de un taller.
 
 # Los talleres
 
@@ -36,3 +36,7 @@ El bedel consulta los inscriptos de un taller para saber quién sigue vigente.
 # El cierre de la inscripción
 
 El bedel cierra la inscripción de un taller antes de su fecha límite, por ejemplo cuando ya no quiere recibir más participantes. Un taller cerrado no recibe inscripciones y no vuelve a abrirse. Las inscripciones que ya tiene siguen vigentes: se pueden cancelar y consultar como siempre. Solo se cierra un taller que todavía tiene la inscripción abierta.
+
+# La edición del taller
+
+El bedel corrige el nombre, la fecha de inicio, la fecha límite de inscripción o el cupo de un taller que se cargó con error. Al guardar se vuelven a validar las reglas del alta. El cupo no puede quedar por debajo de la cantidad de inscripciones vigentes, porque el taller ya no tendría lugar para quienes están anotados.
