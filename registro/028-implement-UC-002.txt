@@ -1,0 +1,40 @@
+Comando: /implement UC-002
+Modelo: sonnet
+Inicio: 2026-12-08 10:31:20
+Fin: 2026-12-08 10:32:08  código de salida: 0
+
+Voy a leer el caso de uso, el código existente y los ADR.
+
+[Bash] cat docs/use_cases/UC-002*.md && git status --short && find src -type f | grep -v test | sort && ls docs docs/adr 2>/dev/null; ls docs/**/adr 2>/dev/null
+Status Approved. Leo el código de inscripción, el modelo y los ADR relevantes.
+
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main && cat java/edu/unam/talleres/servicio/InscripcionService.java java/edu/unam/talleres/servicio/InscripcionTransaccional.java java/edu/unam/talleres/controlador/InscripcionController.java java/edu/unam/talleres/modelo/Taller.java java/edu/unam/talleres/repositorio/TallerRepository.java java/edu/unam/talleres/dto/TallerOpcion.java java/edu/unam/talleres/dto/FormularioInscripcion.java java/edu/unam/talleres/ConfiguracionReloj.java; cat jte/inscribir/formulario.jte; cat ../../docs/adr/ADR-010.md; grep -n "cerr\|Clock\|fechaLimite" -r java | grep -v "^java/edu/unam/talleres/modelo/Taller.java" | head -30
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionService.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionTransaccional.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/modelo/Taller.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/repositorio/TallerRepository.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/adr/ADR-010.md
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/TallerService.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/controlador/InscripcionController.java
+[Bash] grep -rn "InscripcionTransaccional\|buscarParaInscribir\|findAllByOrderByIdAsc\|\.inscribir(" src | grep -v "^src/main/java/edu/unam/talleres/servicio/InscripcionTransaccional"; grep -n -i "abierta\|abierto" docs/glossary.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/modelo/Taller.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionTransaccional.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionTransaccional.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionTransaccional.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/main/java/edu/unam/talleres/servicio/InscripcionTransaccional.java
+[Bash] ./mvnw -q test-compile 2>&1 | tail -20
+[Bash] ./mvnw -q test-compile
+Implementé la parte de UC-002 que faltaba, pero no pude compilarla. Los comandos de Maven me piden aprobación en esta sesión.
+
+**Qué cambié**
+- `Taller` ahora tiene `inscripcionAbierta(fechaActual)`, que permite inscribir hasta la fecha límite inclusive (BR-005). También tiene `controlarInscripcionAbierta(fechaActual)`, que lanza "La inscripción al taller ya cerró." (A6).
+- `InscripcionTransaccional` recibe el `Clock` por constructor (ADR-010). `talleres()` ofrece solo los talleres con la inscripción abierta (paso 2). `inscribir` controla el cierre antes que el cupo y el duplicado.
+- No toqué el controlador ni la plantilla. El mensaje de A6 ya vuelve al formulario por `InscripcionException`.
+- Dejé `Taller.inscribir(...)` con la firma de antes, para que las pruebas existentes sigan compilando.
+
+**Qué falta**
+- Hay que correr `./mvnw -q test-compile` para confirmar que compila. Si lo aprobás, lo corro.
+
+Siguiente: `/spring-boot-test UC-002`
+
+Sesión: 5cc497be-9670-44c0-aa56-465477068175

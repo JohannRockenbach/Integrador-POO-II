@@ -76,6 +76,18 @@ public class Taller {
         return nombre;
     }
 
+    // UC-002 BR-005: se inscribe hasta la fecha límite de inscripción, inclusive.
+    public boolean inscripcionAbierta(LocalDate fechaActual) {
+        return !fechaActual.isAfter(fechaLimiteInscripcion);
+    }
+
+    // UC-002 BR-005 (A6): si la inscripción ya cerró, no se inscribe.
+    public void controlarInscripcionAbierta(LocalDate fechaActual) {
+        if (!inscripcionAbierta(fechaActual)) {
+            throw new InscripcionException("La inscripción al taller ya cerró.");
+        }
+    }
+
     public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado) {
         // UC-002 BR-002: no se inscribe si las inscripciones vigentes ya cubren el cupo.
         if (vigentes >= this.cupo) {

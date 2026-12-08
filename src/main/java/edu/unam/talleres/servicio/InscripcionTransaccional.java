@@ -1,5 +1,7 @@
 package edu.unam.talleres.servicio;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 import edu.unam.talleres.dto.TallerOpcion;
@@ -24,14 +26,20 @@ public class InscripcionTransaccional {
 
     private final InscripcionRepository inscripciones;
 
-    public InscripcionTransaccional(TallerRepository talleres, InscripcionRepository inscripciones) {
+    private final Clock reloj;
+
+    public InscripcionTransaccional(TallerRepository talleres, InscripcionRepository inscripciones, Clock reloj) {
         this.talleres = talleres;
         this.inscripciones = inscripciones;
+        this.reloj = reloj;
     }
 
     @Transactional(readOnly = true)
     public List<TallerOpcion> talleres() {
+        LocalDate hoy = LocalDate.now(reloj);
+        // UC-002 BR-005: solo se ofrecen los talleres con la inscripción abierta.
         return talleres.findAllByOrderByIdAsc().stream()
+                .filter(taller -> taller.inscripcionAbierta(hoy))
                 .map(taller -> new TallerOpcion(taller.getId(), taller.getNombre()))
                 .toList();
     }
@@ -44,6 +52,7 @@ public class InscripcionTransaccional {
         }
         Taller taller = talleres.buscarParaInscribir(tallerId)
                 .orElseThrow(() -> new InscripcionException("El taller elegido no es válido."));
+        taller.controlarInscripcionAbierta(LocalDate.now(reloj));
         String documentoLimpio = documento == null ? "" : documento.strip();
         long vigentes = inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE);
         boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
