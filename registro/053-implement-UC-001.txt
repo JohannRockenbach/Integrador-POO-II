@@ -1,0 +1,75 @@
+Comando: /implement UC-001
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 16:26:40
+Fin: 2026-12-08 16:28:40  código de salida: 0
+
+[bash] ls -la && echo "---DOCS---" && ls -R docs | head -100 -> completed
+[bash] find src -type f | head -200 && echo "---POM---" && ls pom.xml -> completed
+I'll start by reading the specification and project context before writing code.
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/entity_model.md -> completed
+The implementation appears to already exist. Let me read the specification and current code to reconcile.
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/glossary.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/TallerService.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/controlador/TallerController.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/jte/alta/formulario.jte -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/repositorio/TallerRepository.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/resources/db/migration/V001__create_taller_table.sql -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/resources/db/migration/V003__add_fecha_limite_inscripcion_to_taller.sql -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/resources/db/migration/V004__add_estado_to_taller.sql -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/requirements.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/pom.xml -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/resources/application.properties -> completed
+The entity model requires a persisted `fechaAlta` column, but the current `Taller` doesn't store it. Let me check migrations and requirements, plus ADRs.
+
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && git log --oneline -15 && echo "---STATUS---" && git status --short && echo "---DIFF---" && git diff --stat HEAD -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && for f in docs/adr/*.md; do echo "=== $f ==="; head -12 "$f"; done -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && grep -rn "fechaAlta\|fecha_alta\|Fecha de alta" src docs --include=*.java --include=*.sql --include=*.jte | head -40 -> completed
+Now let me check ADRs, tests, and git history to understand what changed and what's expected.
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-014.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/adr/ADR-010.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/registro/053-implement-UC-001.txt -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/pantalla.md -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+I found the reconciliation gap: ADR-014 and `entity_model.md` require `Taller` to persist `fechaAlta` (column `fecha_alta`), but the entity only uses it for validation and never stores it, and no migration adds the column. That's the only UC-001 behavior not implemented.
+
+Let me apply the changes.
+
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/resources/db/migration/V005__add_fecha_alta_to_taller.sql -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q compile 2>&1 | tail -30 -> completed
+Compilation passed. Let me verify the migration and entity work by running the existing UC-001 test (validates Flyway + `ddl-auto=validate`).
+
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q -Dtest=UC001DarDeAltaUnTallerTest test 2>&1 | tail -40 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && grep -h "tests=\|failures=\|errors=" target/surefire-reports/TEST-edu.unam.talleres.UC001DarDeAltaUnTallerTest.xml | head -1 || ls target/surefire-reports | grep UC001 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && git diff -- src/main/java/edu/unam/talleres/modelo/Taller.java && echo "---NEW MIGRATION---" && cat src/main/resources/db/migration/V005__add_fecha_alta_to_taller.sql && echo "---STATUS---" && git status --short -> completed
+All 13 UC-001 tests pass (0 failures). Let me confirm the final entity state and that the migration ordering is consistent.
+
+[engram_mem_current_project]  -> completed
+Implementé la reconciliación de UC-001. El caso ya estaba casi completo; el único hueco frente a la especificación y ADR-014 era que la **fecha de alta no se persistía**: el constructor la usaba para validar y la descartaba, y el esquema no tenía la columna `fecha_alta` que exige `docs/entity_model.md`.
+
+Cambios:
+- `modelo/Taller.java`: campo `fechaAlta` mapeado a `fecha_alta` (`NOT NULL`), asignado desde el parámetro `fechaDeAlta` que ya aporta el servicio desde el `Clock` (ADR-010), y su getter.
+- `db/migration/V005__add_fecha_alta_to_taller.sql`: agrega la columna y, para talleres existentes, fija `fecha_alta = fecha_limite_inscripcion - 1 día`, tal como define ADR-014.
+
+Verificación:
+- `./mvnw -q compile`: OK (JTE incluido).
+- `./mvnw -q -Dtest=UC001DarDeAltaUnTallerTest test`: 13 pruebas, 0 fallos. Flyway aplicó las 5 migraciones y `ddl-auto=validate` aceptó el esquema.
+
+No quedaron huecos de especificación abiertos.
+
+Risk: item 1 (migración que agrega una columna `NOT NULL` y rellena filas existentes).
+
+Siguiente: /spring-boot-test UC-001
+
+Nota: `registro/053-implement-UC-001.txt` quedó como archivo sin seguimiento generado por la corrida; no lo toqué.
+
+Sesión: ses_da8e0a654ffe3LgQb16N82vO9X

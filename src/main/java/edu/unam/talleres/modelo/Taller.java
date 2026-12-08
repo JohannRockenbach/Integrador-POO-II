@@ -27,6 +27,9 @@ public class Taller {
     private LocalDate fecha;
 
     @Column(nullable = false)
+    private LocalDate fechaAlta;
+
+    @Column(nullable = false)
     private LocalDate fechaLimiteInscripcion;
 
     private int cupo;
@@ -69,6 +72,8 @@ public class Taller {
         }
         this.nombre = nombre.strip();
         this.fecha = fecha;
+        // UC-001 postcondición: el taller registra como fecha de alta la fecha actual del sistema.
+        this.fechaAlta = fechaDeAlta;
         this.fechaLimiteInscripcion = fechaLimiteInscripcion;
         this.cupo = cupo;
         // UC-001 BR-003: el taller nace con el estado abierto.
@@ -81,6 +86,10 @@ public class Taller {
 
     public String getNombre() {
         return nombre;
+    }
+
+    public LocalDate getFechaAlta() {
+        return fechaAlta;
     }
 
     // UC-002 BR-005: la inscripción está abierta si el taller está abierto y la fecha actual
