@@ -1,0 +1,24 @@
+Comando: /spring-boot-test UC-001. Agregá solo la prueba de lo que cambió en BR-003 (ADR-011): el taller dado de alta queda guardado con el estado ABIERTO en la base. No repitas las pruebas que ya existen.
+Modelo: sonnet
+Inicio: 2026-12-08 11:59:14
+Fin: 2026-12-08 12:01:01  código de salida: 0
+
+[Glob] docs/**/*.md
+[Glob] src/**/*.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-001-dar-de-alta-un-taller.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC001DarDeAltaUnTallerTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-011.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+El caso está `Approved`. La prueba principal solo verifica que el taller quede abierto a través de `inscripcionAbierta(HOY)` y no lee la columna `estado`. Agrego esa prueba.
+
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC001DarDeAltaUnTallerTest.java
+[Bash] ./mvnw -B verify 2>&1 | grep -E "Tests run:|FAIL|ERROR|BUILD|UC001" | tail -40
+Agregué una sola prueba, `guardaElTallerConElEstadoAbierto`, en `src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java`. Da de alta un taller por el controlador y lee la columna `estado` directo de la base, donde espera `ABIERTO`.
+
+`./mvnw verify` terminó en `BUILD SUCCESS`: 94 pruebas unitarias y de MockMvc y 21 de Playwright, sin fallos.
+
+No toqué las pruebas existentes ni la línea `**Status:**`, y no hice commit.
+
+Siguiente: /coverage-check UC-001
+
+Sesión: 32de1d9c-37e1-4481-a32a-c87a6a8c68c4

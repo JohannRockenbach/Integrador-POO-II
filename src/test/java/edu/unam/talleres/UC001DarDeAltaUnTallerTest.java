@@ -176,6 +176,17 @@ class UC001DarDeAltaUnTallerTest {
     }
 
     @Test
+    @UseCase(id = "UC-001", businessRules = { "BR-003" })
+    void guardaElTallerConElEstadoAbierto() throws Exception {
+        MvcResult resultado = alta("Cerámica", INICIO_TEXTO, LIMITE_TEXTO, "5");
+        assertThat(resultado.getResponse().getStatus()).isEqualTo(302);
+
+        // ADR-011: se lee la columna directamente, sin pasar por la entidad.
+        assertThat(jdbc.queryForList("select estado from taller", String.class))
+                .containsExactly("ABIERTO");
+    }
+
+    @Test
     @UseCase(id = "UC-001", businessRules = { "BR-001", "BR-002" })
     void aceptaLosLimitesDeFechaYCupo() throws Exception {
         // BR-001: se admite fecha límite igual a la fecha de inicio.
