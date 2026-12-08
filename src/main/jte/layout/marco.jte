@@ -8,15 +8,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"/>
+    <link rel="stylesheet" href="/estilo.css"/>
     <title>Talleres</title>
 </head>
 <body>
-<header class="d-flex align-items-center gap-2 border-bottom px-3 py-2">
+<header class="encabezado d-flex align-items-center gap-2 border-bottom px-3 py-2">
     <img src="/logo.svg" alt="Talleres" width="32" height="32"/>
-    <span class="fs-4 mb-0">Talleres</span>
+    <div class="d-flex flex-column">
+        <span class="encabezado-titulo">Talleres</span>
+        <span class="encabezado-subtitulo">Integrador Programación Orientada a Objetos II</span>
+    </div>
 </header>
-<div class="d-flex">
-    <nav class="d-flex flex-column p-3 border-end" style="min-width: 18rem;" aria-label="Menú principal">
+<div class="cuerpo d-flex">
+    <nav class="menu d-flex flex-column p-3 border-end" style="min-width: 18rem;" aria-label="Menú principal">
+        <p class="menu-titulo">Menú principal</p>
         @if(activo.equals("inicio"))
         <a class="btn btn-primary mb-2" href="/"><i class="bi bi-house me-2" aria-hidden="true"></i>Inicio</a>
         @else
@@ -54,7 +59,9 @@
         @endif
     </nav>
     <main class="p-4 flex-grow-1">
-        ${contenido}
+        <div class="panel">
+            ${contenido}
+        </div>
     </main>
 </div>
 </body>
