@@ -1,0 +1,164 @@
+Comando: /playwright-test UC-002. Agregá la prueba de navegador del flujo A6 (la inscripción al taller ya cerró) y del listado que solo muestra talleres con la inscripción abierta, con RelojFijo. No cambies las pruebas existentes.
+Modelo: sonnet
+Inicio: 2026-12-08 11:03:33
+Fin: 2026-12-08 11:04:43  código de salida: 0
+
+Voy a leer la especificación y las pruebas existentes.
+
+[Bash] cat docs/use_cases/UC-002*.md && find src/test -name '*.java' && ls docs/adr docs/**/adr 2>/dev/null
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres && cat UC002InscribirUnParticipanteIT.java RelojFijo.java && sed -n 1,80p UC002FechaLimiteTest.java; cat ../../../../../../docs/adr/ADR-010.md | head -40
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/RelojFijo.java
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002FechaLimiteTest.java
+[Bash] grep -n "public\|BR-\|UC-" src/main/java/edu/unam/talleres/modelo/Taller.java | head -50; ls src/main/jte/inscribir; grep -n "select\|option\|mensaje\|error" src/main/jte/inscribir/formulario.jte
+[Bash] grep -rn "fecha_limite\|FECHA_LIMITE" src/main/resources/db/migration | head; grep -n "Column\|Table" src/main/java/edu/unam/talleres/modelo/Taller.java | head -12; grep -rln "JdbcTemplate\|EntityManager" src/test | head
+[Bash] cat > src/test/java/edu/unam/talleres/UC002FechaLimiteIT.java <<'EOF'
+package edu.unam.talleres;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.AriaRole;
+import edu.unam.talleres.modelo.Taller;
+import edu.unam.talleres.repositorio.InscripcionRepository;
+import edu.unam.talleres.repositorio.TallerRepository;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * UC-002 BR-005 y A6 en el navegador, con el reloj fijo (ADR-010). Los talleres se
+ * dan de alta diez días antes de {@link RelojFijo#HOY} para que la fecha límite
+ * pueda quedar hoy o ya vencida.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(RelojFijo.class)
+class UC002FechaLimiteIT {
+
+    private static Playwright playwright;
+    private static Browser browser;
+
+    @LocalServerPort
+    private int puerto;
+
+    @Autowired
+    private TallerRepository tallerRepository;
+
+    @Autowired
+    private InscripcionRepository inscripcionRepository;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private BrowserContext contexto;
+    private Page pagina;
+
+    @BeforeAll
+    static void abrirNavegador() {
+        playwright = Playwright.create();
+        browser = playwright.chromium().launch();
+    }
+
+    @AfterAll
+    static void cerrarNavegador() {
+        browser.close();
+        playwright.close();
+    }
+
+    @BeforeEach
+    void limpiar() {
+        inscripcionRepository.deleteAll();
+        tallerRepository.deleteAll();
+        contexto = browser.newContext();
+        pagina = contexto.newPage();
+    }
+
+    @AfterEach
+    void cerrarContexto() {
+        contexto.close();
+    }
+
+    private Taller tallerConFechaLimite(String nombre, LocalDate fechaLimite) {
+        LocalDate alta = RelojFijo.HOY.minusDays(10);
+        return tallerRepository.save(new Taller(nombre, RelojFijo.HOY.plusDays(5), fechaLimite, 5, alta));
+    }
+
+    private void abrirFormulario() {
+        pagina.navigate("http://localhost:" + puerto + "/inscripciones/nueva");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = { "BR-005" })
+    void elListadoSoloMuestraLosTalleresConLaInscripcionAbierta() {
+        tallerConFechaLimite("Taller Abierto Futuro", RelojFijo.HOY.plusDays(3));
+        tallerConFechaLimite("Taller Abierto Hoy", RelojFijo.HOY);
+        tallerConFechaLimite("Taller Cerrado Ayer", RelojFijo.HOY.minusDays(1));
+
+        // Pasos 1 y 2: el sistema muestra solo los talleres con la inscripción abierta.
+        abrirFormulario();
+
+        assertThat(pagina.getByLabel("Taller")).containsText("Taller Abierto Futuro");
+        assertThat(pagina.getByLabel("Taller")).containsText("Taller Abierto Hoy");
+        assertThat(pagina.getByLabel("Taller")).not().containsText("Taller Cerrado Ayer");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: La inscripción al taller ya cerró", businessRules = { "BR-005" })
+    void siLaInscripcionCerroAlConfirmarMuestraMensajeYNoInscribe() {
+        Taller taller = tallerConFechaLimite("Cerámica", RelojFijo.HOY);
+
+        // Pasos 1 a 3: el taller aún está abierto (hoy es su fecha límite) y el bedel completa los datos.
+        abrirFormulario();
+        pagina.getByLabel("Taller").selectOption("Cerámica");
+        pagina.getByLabel("Nombre").fill("Ana Pérez");
+        pagina.getByLabel("Documento").fill("30111222");
+
+        // Antes de confirmar, la fecha límite del taller queda vencida.
+        jdbc.update("UPDATE taller SET fecha_limite_inscripcion = ? WHERE id = ?",
+                RelojFijo.HOY.minusDays(1), taller.getId());
+
+        // Paso 4: el bedel confirma.
+        pagina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Inscribir")).click();
+
+        // A6: mensaje de cierre; no se crea ninguna inscripción.
+        assertThat(pagina.getByText("La inscripción al taller ya cerró.")).isVisible();
+        assertThat(inscripcionRepository.count()).isZero();
+    }
+}
+EOF
+(./mvnw -q verify -Dit.test=UC002FechaLimiteIT -Dtest=NoExiste -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | tail -30)
+Estoy escribiendo la clase nueva y corriéndola. El comando anterior fue rechazado por el heredoc, así que uso Write.
+
+[Write] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC002FechaLimiteIT.java
+[Bash] ./mvnw -q verify -Dit.test=UC002FechaLimiteIT -Dtest=NoExiste -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | tail -30
+[Bash] ./mvnw -q verify -Dit.test=UC002FechaLimiteIT -Dtest=NoExiste -Dsurefire.failIfNoSpecifiedTests=false
+Creé `src/test/java/edu/unam/talleres/UC002FechaLimiteIT.java`, pero no pude ejecutarla. El entorno bloqueó `./mvnw verify` porque pide aprobación y esta sesión no es interactiva. La clase está sin correr.
+
+Es una clase nueva, así que no toqué ninguna prueba existente. Usa `RelojFijo` y localizadores por rol y etiqueta, y tiene dos tests:
+
+- **Listado (BR-005):** hay tres talleres, con fecha límite en el futuro, hoy y ayer. El selector «Taller» ofrece los dos primeros y no ofrece el cerrado.
+- **A6:** el bedel abre el formulario con un taller cuya fecha límite es hoy, lo elige y completa los datos. Antes de confirmar se vence la fecha límite con un `UPDATE` vía `JdbcTemplate`. Al confirmar se ve «La inscripción al taller ya cerró.» y no hay inscripciones.
+
+El `UPDATE` hace falta porque un taller cerrado ya no aparece en el listado. Desde la UI solo se llega a A6 si el taller cierra entre la elección y la confirmación, y `Taller` no tiene un setter para eso.
+
+Para correrla:
+`./mvnw verify -Dit.test=UC002FechaLimiteIT -Dtest=NoExiste -Dsurefire.failIfNoSpecifiedTests=false`
+
+Después conviene correr `./mvnw verify` completo, porque tiene que pasar con todas las clases juntas.
+
+Siguiente: /coverage-check UC-002
+
+Sesión: 95555569-bcba-4c8c-843e-a75ff260fa7b
