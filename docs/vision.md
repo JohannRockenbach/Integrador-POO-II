@@ -40,3 +40,7 @@ El bedel cierra la inscripción de un taller antes de su fecha límite, por ejem
 # La edición del taller
 
 El bedel corrige el nombre, la fecha de inicio, la fecha límite de inscripción o el cupo de un taller que se cargó con error. Al guardar se vuelven a validar las reglas del alta. El cupo no puede quedar por debajo de la cantidad de inscripciones vigentes, porque el taller ya no tendría lugar para quienes están anotados.
+
+# El resumen de la portada
+
+Al abrir la aplicación, el bedel ve cuántos talleres tienen la inscripción abierta, cuántas inscripciones vigentes hay y cuántos talleres están por cerrar. Un taller cierra pronto cuando tiene la inscripción abierta y faltan cinco días o menos para su fecha límite. Debajo ve la lista de todos los talleres con su fecha límite, los lugares ocupados sobre el cupo y su estado: abierto, cierra pronto o cerrado.
