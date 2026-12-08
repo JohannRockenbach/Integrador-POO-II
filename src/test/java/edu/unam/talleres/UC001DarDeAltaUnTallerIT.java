@@ -23,16 +23,25 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(RelojFijo.class)
 class UC001DarDeAltaUnTallerIT {
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/uuuu");
 
-    private static final String FECHA_FUTURA = LocalDate.now().plusDays(10).format(FORMATO_FECHA);
+    private static final LocalDate INICIO = RelojFijo.HOY.plusDays(10);
+
+    private static final LocalDate LIMITE = RelojFijo.HOY.plusDays(5);
+
+    private static final String INICIO_TEXTO = INICIO.format(FORMATO_FECHA);
+
+    private static final String LIMITE_TEXTO = LIMITE.format(FORMATO_FECHA);
 
     private static Playwright playwright;
+
     private static Browser browser;
 
     @LocalServerPort
@@ -48,6 +57,7 @@ class UC001DarDeAltaUnTallerIT {
     private JdbcTemplate jdbc;
 
     private BrowserContext contexto;
+
     private Page pagina;
 
     @BeforeAll
@@ -64,6 +74,7 @@ class UC001DarDeAltaUnTallerIT {
 
     @BeforeEach
     void limpiar() {
+        // Las inscripciones primero: la clave foránea apunta al taller.
         inscripcionRepository.deleteAll();
         tallerRepository.deleteAll();
         contexto = browser.newContext();
@@ -79,9 +90,10 @@ class UC001DarDeAltaUnTallerIT {
         pagina.navigate("http://localhost:" + puerto + "/talleres/nuevo");
     }
 
-    private void completar(String nombre, String fecha, String cupo) {
+    private void completar(String nombre, String inicio, String limite, String cupo) {
         pagina.getByLabel("Nombre").fill(nombre);
-        pagina.getByLabel("Fecha").fill(fecha);
+        pagina.getByLabel("Fecha de inicio").fill(inicio);
+        pagina.getByLabel("Fecha límite de inscripción").fill(limite);
         pagina.getByLabel("Cupo").fill(cupo);
     }
 
@@ -100,17 +112,19 @@ class UC001DarDeAltaUnTallerIT {
         abrirFormulario();
         assertThat(pagina.getByRole(AriaRole.HEADING)).containsText("Dar de alta un taller");
         assertThat(pagina.getByLabel("Nombre")).isVisible();
-        assertThat(pagina.getByLabel("Fecha")).isVisible();
+        assertThat(pagina.getByLabel("Fecha de inicio")).isVisible();
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).isVisible();
         assertThat(pagina.getByLabel("Cupo")).isVisible();
 
-        // Pasos 3 y 4: ingresa el nombre, la fecha y el cupo, y confirma el alta.
-        completar("Cerámica", FECHA_FUTURA, "5");
+        // Pasos 3 y 4: ingresa nombre, fechas y cupo, y confirma el alta.
+        completar("Cerámica", INICIO_TEXTO, LIMITE_TEXTO, "5");
         confirmar();
 
         // Paso 5: el sistema da de alta el taller y muestra la confirmación.
         assertThat(pagina.getByText("Taller dado de alta.")).isVisible();
         assertThat(pagina.getByLabel("Nombre")).hasValue("");
-        assertThat(pagina.getByLabel("Fecha")).hasValue("");
+        assertThat(pagina.getByLabel("Fecha de inicio")).hasValue("");
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).hasValue("");
         assertThat(pagina.getByLabel("Cupo")).hasValue("");
 
         List<Taller> talleres = talleres();
@@ -118,111 +132,41 @@ class UC001DarDeAltaUnTallerIT {
         Taller taller = talleres.get(0);
         assertThat(taller.getNombre()).isEqualTo("Cerámica");
 
+        // Postcondición: queda con su fecha de inicio, fecha límite y cupo.
         LocalDate fechaGuardada = jdbc.queryForObject(
                 "select fecha from taller where id = ?", LocalDate.class, taller.getId());
+        LocalDate limiteGuardada = jdbc.queryForObject(
+                "select fecha_limite_inscripcion from taller where id = ?", LocalDate.class, taller.getId());
         Integer cupoGuardado = jdbc.queryForObject(
                 "select cupo from taller where id = ?", Integer.class, taller.getId());
-        assertThat(fechaGuardada).isEqualTo(LocalDate.parse(FECHA_FUTURA, FORMATO_FECHA));
+        assertThat(fechaGuardada).isEqualTo(INICIO);
+        assertThat(limiteGuardada).isEqualTo(LIMITE);
         assertThat(cupoGuardado).isEqualTo(5);
 
-        // BR-003: el taller nace abierto y puede recibir inscripciones.
+        // BR-003: nace abierto y puede recibir inscripciones.
+        assertThat(taller.inscripcionAbierta(RelojFijo.HOY)).isTrue();
         assertThat(taller.inscribir("Ana Pérez", "30111222", 0, false)).isNotNull();
     }
 
     @Test
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
-    void sinNombreMuestraMensajeYConservaFechaYCupo() {
+    void fechaLimiteVaciaMuestraMensajeYConservaLosDatos() {
         abrirFormulario();
-        completar("", FECHA_FUTURA, "5");
+        completar("Cerámica", INICIO_TEXTO, "", "5");
         confirmar();
 
-        assertThat(pagina.getByText("El nombre es obligatorio.")).isVisible();
-        assertThat(pagina.getByLabel("Fecha")).hasValue(FECHA_FUTURA);
+        assertThat(pagina.getByText("La fecha límite de inscripción se carga con formato dd/mm/aaaa."))
+                .isVisible();
+        assertThat(pagina.getByLabel("Nombre")).hasValue("Cerámica");
+        assertThat(pagina.getByLabel("Fecha de inicio")).hasValue(INICIO_TEXTO);
         assertThat(pagina.getByLabel("Cupo")).hasValue("5");
         assertThat(talleres()).isEmpty();
 
         // Use case continues at step 3: corrige el dato y el alta se concreta.
-        pagina.getByLabel("Nombre").fill("Cerámica");
+        pagina.getByLabel("Fecha límite de inscripción").fill(LIMITE_TEXTO);
         confirmar();
         assertThat(pagina.getByText("Taller dado de alta.")).isVisible();
         assertThat(talleres()).hasSize(1);
-    }
-
-    @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
-    void sinFechaMuestraMensajeYConservaNombreYCupo() {
-        abrirFormulario();
-        completar("Cerámica", "", "5");
-        confirmar();
-
-        assertThat(pagina.getByText("La fecha se carga con formato dd/mm/aaaa.")).isVisible();
-        assertThat(pagina.getByLabel("Nombre")).hasValue("Cerámica");
-        assertThat(pagina.getByLabel("Cupo")).hasValue("5");
-        assertThat(talleres()).isEmpty();
-    }
-
-    @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
-    void conFechaDeHoyMuestraMensajeYConservaLosDatos() {
-        String hoy = LocalDate.now().format(FORMATO_FECHA);
-
-        abrirFormulario();
-        completar("Cerámica", hoy, "5");
-        confirmar();
-
-        assertThat(pagina.getByText("La fecha debe ser posterior a la fecha actual.")).isVisible();
-        assertThat(pagina.getByLabel("Nombre")).hasValue("Cerámica");
-        assertThat(pagina.getByLabel("Fecha")).hasValue(hoy);
-        assertThat(pagina.getByLabel("Cupo")).hasValue("5");
-        assertThat(talleres()).isEmpty();
-    }
-
-    @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-001" })
-    void conFechaEnOtroFormatoMuestraMensajeYConservaLosDatos() {
-        String fechaIso = LocalDate.now().plusDays(10).toString();
-
-        abrirFormulario();
-        completar("Cerámica", fechaIso, "5");
-        confirmar();
-
-        assertThat(pagina.getByText("La fecha se carga con formato dd/mm/aaaa.")).isVisible();
-        assertThat(pagina.getByLabel("Nombre")).hasValue("Cerámica");
-        assertThat(pagina.getByLabel("Fecha")).hasValue(fechaIso);
-        assertThat(pagina.getByLabel("Cupo")).hasValue("5");
-        assertThat(talleres()).isEmpty();
-    }
-
-    @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-002" })
-    void conCupoNoNumericoMuestraMensajeYConservaLosDatos() {
-        abrirFormulario();
-        completar("Cerámica", FECHA_FUTURA, "abc");
-        confirmar();
-
-        assertThat(pagina.getByText(
-                "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")).isVisible();
-        assertThat(pagina.getByLabel("Nombre")).hasValue("Cerámica");
-        assertThat(pagina.getByLabel("Fecha")).hasValue(FECHA_FUTURA);
-        assertThat(pagina.getByLabel("Cupo")).hasValue("abc");
-        assertThat(talleres()).isEmpty();
-    }
-
-    @Test
-    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-002" })
-    void conCupoFueraDeRangoMuestraMensajeYNoDaDeAlta() {
-        for (String cupo : List.of("0", "101", "-3")) {
-            abrirFormulario();
-            completar("Cerámica", FECHA_FUTURA, cupo);
-            confirmar();
-
-            assertThat(pagina.getByText(
-                    "El cupo debe ser un número entero mayor que cero y menor o igual a cien.")).isVisible();
-            assertThat(pagina.getByLabel("Nombre")).hasValue("Cerámica");
-            assertThat(pagina.getByLabel("Fecha")).hasValue(FECHA_FUTURA);
-            assertThat(pagina.getByLabel("Cupo")).hasValue(cupo);
-            assertThat(talleres()).isEmpty();
-        }
     }
 
     @Test
@@ -230,14 +174,15 @@ class UC001DarDeAltaUnTallerIT {
     void abandonarDescartaLosDatosYNoDaDeAltaNada() {
         // El bedel completa el formulario y no confirma.
         abrirFormulario();
-        completar("Cerámica", FECHA_FUTURA, "5");
+        completar("Cerámica", INICIO_TEXTO, LIMITE_TEXTO, "5");
 
         // Se va a otra opción del menú y vuelve al alta: el formulario está vacío.
         pagina.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Inicio")).click();
         pagina.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Dar de alta un taller")).click();
 
         assertThat(pagina.getByLabel("Nombre")).hasValue("");
-        assertThat(pagina.getByLabel("Fecha")).hasValue("");
+        assertThat(pagina.getByLabel("Fecha de inicio")).hasValue("");
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).hasValue("");
         assertThat(pagina.getByLabel("Cupo")).hasValue("");
         assertThat(talleres()).isEmpty();
     }

@@ -1,0 +1,68 @@
+Comando: /playwright-test UC-001
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 10:48:05
+Fin: 2026-12-08 10:51:32  código de salida: 0
+
+[skill]  -> completed
+I'll start by loading the skill and reading the use case specification.
+
+[bash] ls docs/use_cases/ && echo "---" && ls src/test/java/edu/unam/talleres/ 2>/dev/null; echo "---"; find src -type d | head -50 -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-registrar-taller.md -> error
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java -> completed
+[bash] ls src/main/java/edu/unam/talleres/controlador src/main/jte/alta src/main/jte/layout && echo "---" && cat src/main/jte/alta/*.jte -> completed
+The spec evolved since the last test — it now has separate "fecha de inicio" and "fecha límite de inscripción". Let me inspect the current controller and templates.
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/controlador -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/controlador/TallerController.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto -> completed
+[bash] ls src/main/java/edu/unam/talleres/dto src/main/java/edu/unam/talleres/servicio src/main/java/edu/unam/talleres/modelo -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/servicio/TallerService.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java -> completed
+[bash] cat src/main/jte/layout/marco.jte; echo "---CLOCK---"; grep -rn "Clock" src/main/java | head; echo "---REPO---"; cat src/main/java/edu/unam/talleres/repositorio/TallerRepository.java -> completed
+[bash] cat src/main/java/edu/unam/talleres/ConfiguracionReloj.java; echo "---"; cat src/test/java/edu/unam/talleres/RelojFijo.java; echo "---POM playwright---"; grep -n -A3 -B1 playwright pom.xml; echo "---ARTIFACT?---"; ls ~/.m2/repository/com/microsoft/playwright/playwright 2>/dev/null -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && git status --short && git log --oneline -5 -> completed
+[bash] cat "registro/030-playwright-test-UC-001.txt" 2>/dev/null; echo "---LS registro---"; ls registro/ | tail -20 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && grep -rln "RelojFijo" src/test/java; echo "--- 029 record ---"; cat registro/029-spring-boot-test-UC-001.txt -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC002InscribirUnParticipanteIT.java -> completed
+The stale IT and the new spec diverged (new "fecha límite de inscripción" field, changed messages, missing `@Import(RelojFijo)`). I'll reconcile the class to the current spec, keeping the itinerary focused on path + final state (rule messages stay in `UC001DarDeAltaUnTallerTest`).
+
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerIT.java -> completed
+Now run the IT (this also downloads Chromium on first run).
+
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q -Dtest=UC001DarDeAltaUnTallerIT -DfailIfNoTests=false verify 2>&1 | tail -50 -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ls target/failsafe-reports/ 2>/dev/null | grep -i UC001; echo "=== summary ==="; grep -h "Tests run" target/failsafe-reports/*.txt 2>/dev/null -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw -q verify 2>&1 | grep -E "Tests run:|BUILD|ERROR\]" | tail -25; echo "EXIT=$?" -> completed
+[bash] cd "/home/johann/Escritorio/Facultad/Integrador POO II" && ./mvnw verify 2>&1 | grep -E "Tests run:|BUILD" | tail -30 -> completed
+[engram_mem_current_project]  -> completed
+All green. Let me record the outcome in memory.
+
+Listo. Reconcilié `UC001DarDeAltaUnTallerIT` con la especificación vigente (el `Status: Approved` está intacto, no lo edité).
+
+**Qué cambió respecto del IT anterior**
+- Agregué el campo **Fecha límite de inscripción** al localizador y al completado (`getByLabel("Fecha de inicio")` / `getByLabel("Fecha límite de inscripción")`). El `getByLabel("Fecha")` anterior violaba strict mode, por eso fallaban las 8 pruebas.
+- Importé `RelojFijo` y expresé las fechas relativas a `HOY` (misma convención que `UC002/003/004IT` y que el `spring-boot-test`).
+- Los mensajes ahora son los reales (`... se carga con formato dd/mm/aaaa.`).
+- Seguí la regla del skill de no repetir cada mensaje de regla: el recorrido prueba el camino, no la batería de reglas (eso queda en `UC001DarDeAltaUnTallerTest`).
+
+**Los 3 tramos**
+| Escenario | Método |
+|---|---|
+| Flujo principal (pasos 1–5, 4 campos, estado final vacío, persistencia y BR-003) | `daDeAltaElTallerAbiertoYConfirma` |
+| A1 · fecha límite vacía → mensaje, conserva datos, no crea, y al corregir da de alta (continúa en paso 3) | `fechaLimiteVaciaMuestraMensajeYConservaLosDatos` |
+| A2 · abandono → al volver el formulario está vacío y no hay taller | `abandonarDescartaLosDatosYNoDaDeAltaNada` |
+
+**Verificación**
+- `UC001DarDeAltaUnTallerIT`: 3/3 en verde.
+- `./mvnw verify`: **BUILD SUCCESS** — 71 unitarias + 19 IT, 0 fallas. Chromium se descargó bien.
+- Sin `page.waitForTimeout`; localizadores por rol/etiqueta. No toqué `pom.xml` ni `Status`.
+
+Risk: none (solo pruebas, sin cambios de producción).
+
+Siguiente: /coverage-check UC-001
+
+Nota: Engram resuelve dos claves para este repo (`integrador poo ii` e `integrador-poo-ii`). ¿Cuál uso para guardar la memoria del proyecto?
+
+Sesión: ses_daa16a225ffe7VJNa17lVAm6Sx
