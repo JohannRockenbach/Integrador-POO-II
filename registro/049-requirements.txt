@@ -1,0 +1,49 @@
+Comando: /requirements 
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 16:11:09
+Fin: 2026-12-08 16:12:51  código de salida: 0
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/vision.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/requirements/references/REFERENCE.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/requirements/references/glossary.md -> completed
+I'll start by reading the vision document and the reference materials to understand the project context.
+
+Now let me check the current state of the docs directory.
+
+[bash] find docs -type f | sort && echo "---" && ls -la docs -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/requirements.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/glossary.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/entity_model.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases.puml -> completed
+[bash] for f in docs/use_cases/*.md; do echo "=== $f"; grep -n -E "^\*\*(Status|Requirements|Actors|Name|Preconditions|Primary|Trigger):\*\*|^# " "$f" | head -20; done -> completed
+[bash] grep -n -E "FR-|Requirements" docs/use_cases/*.md docs/adr/*.md | head -60 -> completed
+[bash] for f in docs/adr/*.md; do echo "=== $f"; grep -m3 -E "^# |^\*\*" "$f" | head -6; done; echo "=== pantalla"; cat docs/pantalla.md -> completed
+[bash] ls src/main/java/edu/unam/talleres 2>/dev/null; echo "---"; find src -iname "*taller*" -o -iname "*editar*" | head -30; echo "---git log"; git log --oneline -12 -> completed
+[bash] git show --stat 134990a && git show 134990a -- docs/vision.md | head -60 -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/docs/requirements.md -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/docs/glossary.md -> completed
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/docs/glossary.md -> completed
+The vision was just updated to include editing a workshop, and the catalog hasn't caught up. I'll add the missing functional requirement and extend the glossary.
+
+[edit] /home/johann/Escritorio/Facultad/Integrador POO II/docs/glossary.md -> completed
+[bash] cd docs && echo "== duplicate IDs ==" && grep -oE '\| (FR|NFR|C)-[0-9]{3} ' requirements.md | sort | uniq -d; echo "== all rows have status =="; awk -F'|' '/^\| (FR|NFR|C)-/{gsub(/^ +| +$/,"",$0); n=NF-1; last=$(NF-1); gsub(/ /,"",last); if(last=="") print "EMPTY STATUS: "$0}' requirements.md; echo "== FR pattern =="; grep -E '^\| FR-' requirements.md | while IFS= read -r l; do c=$(echo "$l" | cut -d'|' -f4); echo "$c" | grep -q "Como .*, quiero .* para que .*\." || echo "BAD: $c"; done; echo "== counts =="; grep -cE '^\| FR-' requirements.md; grep -cE '^\| NFR-' requirements.md; grep -cE '^\| C-' requirements.md; echo "== duplicate glossary terms =="; grep -E '^\| ' glossary.md | cut -d'|' -f2 | sed 's/^ *//;s/ *$//' | sort | uniq -d -> completed
+[bash] cd docs && sed -n '8,18p' requirements.md && echo "---" && sed -n '1,20p' glossary.md -> completed
+[engram_mem_current_project]  -> completed
+Listo. Actualicé el catálogo según el cambio reciente de la visión (`134990a`, "la visión incluye editar un taller").
+
+**`docs/requirements.md`**
+- Agregué `FR-006 | Editar un taller` (High, Open): corrige nombre, fecha de inicio, fecha límite o cupo de un taller cargado con error, sin perder las inscripciones vigentes.
+- No toqué los estados existentes: los cinco UC están `Approved`, y por la regla de progreso eso mantiene todo en `Open`. `FR-006` tampoco tiene UC, así que queda `Open` a mano.
+
+**`docs/glossary.md`**
+- `Inscripción vigente` — ocupa lugar del cupo; deja de serlo al cancelarse.
+- `Inscripción cancelada` — constancia que ya no ocupa lugar.
+- `Edición del taller` — acción de corregir un taller existente, revalidando las reglas del alta y el cupo contra las vigentes.
+
+Verificado: sin IDs duplicados, todas las filas con Status, los 6 FR en el formato `Como …, quiero … para que …`, y sin términos repetidos en el glosario.
+
+**Brecha que queda abierta:** la edición existe en la visión y en el catálogo, pero no en `docs/use_cases.puml` ni en `docs/use_cases/`. Lo próximo sería agregar el caso de uso (diagrama + `UC-006`) antes de implementar; si no, `spec-review` lo va a marcar como FR sin cobertura.
+
+Nota: no pude guardar esto en memoria porque Engram detecta dos claves para este proyecto (`integrador poo ii` e `integrador-poo-ii`). ¿Con cuál querés que quede?
+
+Sesión: ses_da8eedc0cffenpyqrQwTC877nE
