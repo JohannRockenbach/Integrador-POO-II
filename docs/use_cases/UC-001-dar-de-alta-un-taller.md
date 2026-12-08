@@ -66,4 +66,4 @@ El cupo es un entero mayor que cero y menor o igual a cien.
 
 ### BR-003: El taller nace abierto
 
-Todo taller dado de alta queda en estado abierto y puede recibir inscripciones.
+Todo taller dado de alta nace con el estado abierto y puede recibir inscripciones. La inscripción puede cerrarse después, según UC-005.

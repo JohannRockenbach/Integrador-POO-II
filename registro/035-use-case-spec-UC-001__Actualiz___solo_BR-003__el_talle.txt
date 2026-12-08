@@ -1,0 +1,27 @@
+Comando: /use-case-spec UC-001. Actualizá solo BR-003: el taller nace abierto, con estado abierto (ADR-011), y la inscripción puede cerrarse después por UC-005. Quitá la afirmación de que no existe otro estado. No cambies nada más del caso de uso.
+Modelo: sonnet
+Inicio: 2026-12-08 11:20:33
+Fin: 2026-12-08 11:20:56  código de salida: 0
+
+[Bash] cd docs/use_cases && ls UC-001* && grep -n "BR-003" UC-001*.md; grep -n "Status" UC-001*.md | head -3; ls ../adr | head -20
+[Bash] grep -n "BR-" docs/use_cases/UC-001-*.md
+[Bash] ls docs/adr docs/*/adr 2>/dev/null
+[Bash] sed -n 55,80p docs/use_cases/UC-001-*.md; grep -n -i "abiert\|cerrad" docs/glossary.md | head
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/use_cases/UC-001-dar-de-alta-un-taller.md
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-001-dar-de-alta-un-taller.md
+Actualicé BR-003 y ahora estoy por correr el validador del skill sobre el archivo.
+
+[Bash] python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-001-dar-de-alta-un-taller.md
+Edité solo BR-003 en `docs/use_cases/UC-001-dar-de-alta-un-taller.md`, pero no pude correr el validador. El comando pidió aprobación y la sesión no es interactiva.
+
+BR-003 ahora dice: "Todo taller dado de alta nace con el estado abierto y puede recibir inscripciones. La inscripción puede cerrarse después, según UC-005."
+
+El texto anterior no afirmaba que no exista otro estado, así que no había nada que quitar. El resto del caso de uso quedó igual. No hay suposiciones ni preguntas abiertas.
+
+Podés correr el validador así:
+`python3 .claude/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-001-dar-de-alta-un-taller.md`
+
+Cuando quieras, `/spec-review UC-001` hace la revisión semántica.
+
+Sesión: d32faf6b-bff0-4178-8fb4-6fc4989087fe
