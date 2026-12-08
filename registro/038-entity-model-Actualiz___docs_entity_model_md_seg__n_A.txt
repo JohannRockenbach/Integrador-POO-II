@@ -1,0 +1,18 @@
+Comando: /entity-model Actualizá docs/entity_model.md según ADR-011: TALLER gana el atributo estado (enum EstadoTaller con ABIERTO y CERRADO, String de 20, Not Null, Values: ABIERTO, CERRADO). Agregá a los Constraints que solo se cierra un taller con la inscripción abierta y que un taller cerrado no recibe inscripciones ni se reabre. Los talleres que ya existen al migrar quedan ABIERTO; anotalo. No cambies nada más del modelo.
+Modelo: sonnet
+Inicio: 2026-12-08 11:21:36
+Fin: 2026-12-08 11:21:53  código de salida: 0
+
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/entity_model.md
+[Bash] ls docs/adr docs/**/adr 2>/dev/null; cat docs/adr/*011* docs/**/adr/*011* 2>/dev/null | head -60
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/entity_model.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/entity_model.md
+Listo, actualicé `docs/entity_model.md` según ADR-011:
+
+- **TALLER**: nuevo atributo `estado` (String, 20, `Not Null, Values: ABIERTO, CERRADO`), puesto antes de `version`.
+- **Constraints**: agregué que solo se cierra un taller con la inscripción abierta y que un taller cerrado no recibe inscripciones ni se reabre.
+- **Migración**: los talleres existentes quedan en `ABIERTO`, anotado junto a la regla de `fechaLimiteInscripcion`.
+
+No toqué nada más del modelo ni del diagrama.
+
+Sesión: 90c97f3e-7f08-4b21-8fb8-1531bccbdaed
