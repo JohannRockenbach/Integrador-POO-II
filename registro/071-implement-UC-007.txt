@@ -1,0 +1,301 @@
+Comando: /implement UC-007
+Modelo: sonnet
+Inicio: 2026-12-08 20:15:00
+Fin: 2026-12-08 20:17:01  cÃ³digo de salida: 0
+
+[Skill] 
+[Bash] cat docs/use_cases/UC-007-*.md; echo ------; cat docs/requirements.md; echo ------; cat docs/glossary.md; echo ------; ls docs docs/adr docs/use_cases; cat docs/pantalla.md; echo -----; git ls-files src pom.xml registro | head -150
+[Bash] cat docs/adr/*.md; echo ------; cat docs/entity_model.md
+[Bash] git ls-files src pom.xml | grep -v '^registro'; 
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\a1441c92-1d50-4283-8693-05d39d5ba4b8\tool-results\bynuts65t.txt
+[Bash] cd src/main; cd java/edu/unam/talleres; cat UseCase.java ConfiguracionReloj.java controlador/InicioController.java controlador/ConsultaController.java; cat modelo/Taller.java modelo/EstadoTaller.java modelo/Inscripcion.java modelo/EstadoInscripcion.java
+[Bash] cd src/main; cat java/edu/unam/talleres/repositorio/*.java java/edu/unam/talleres/servicio/ConsultaService.java java/edu/unam/talleres/servicio/TallerService.java java/edu/unam/talleres/dto/ConsultaFormulario.java java/edu/unam/talleres/dto/TallerOpcion.java; cat jte/inicio/principal.jte jte/layout/marco.jte jte/consultar/inscriptos.jte resources/static/estilo.css resources/application.properties
+[Bash] cd src/test/java/edu/unam/talleres; cat ArquitecturaTest.java; grep -rnE 'get\("/"\)|principal|inicio|navigate\([^)]*"/"\)|UseCase\(' --include=*.java . | head -60
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && cat src/main/java/edu/unam/talleres/controlador/InicioController.java src/main/java/edu/unam/talleres/modelo/Taller.java src/main/java/edu/unam/talleres/modelo/EstadoTaller.java
+Leí UC-007 (`Approved`), los requisitos, el glosario, el modelo de entidades y las 18 ADR. No hay huecos que frenen la implementación; reviso las últimas piezas y escribo el código.
+
+[Bash] cat src/main/java/edu/unam/talleres/modelo/Inscripcion.java; grep -nE 'jte|<goal>|<phase>|sourceDirectory|contentType|starter|flyway' pom.xml
+[Bash] set -e
+base=src/main/java/edu/unam/talleres
+python - <<'EOF'
+p='src/main/java/edu/unam/talleres/modelo/Taller.java'
+s=open(p,encoding='utf-8',newline='').read()
+nl='\r\n' if '\r\n' in s else '\n'
+s=s.replace('\r\n','\n')
+def sub(old,new):
+    global s
+    assert s.count(old)==1, old
+    s=s.replace(old,new)
+sub('''public class Taller {
+
+''','''public class Taller {
+
+    private static final int DIAS_PARA_CIERRA_PRONTO = 5;
+
+''')
+sub('''    // UC-005 BR-004: un taller cerrado no recibe inscripciones.
+    public boolean inscripcionAbierta''','''    // UC-005 BR-004: un taller cerrado no recibe inscripciones.
+    // UC-007 BR-001: el resumen usa esta misma condición de inscripción abierta.
+    public boolean inscripcionAbierta''')
+sub('''    // UC-002 BR-005 (A6): si venció''','''    // UC-007 BR-002: cierra pronto si la inscripción está abierta y de la fecha actual a la fecha
+    // límite hay entre 0 y 5 días.
+    public boolean cierraPronto(LocalDate fechaActual) {
+        return inscripcionAbierta(fechaActual)
+                && !fechaLimiteInscripcion.isAfter(fechaActual.plusDays(DIAS_PARA_CIERRA_PRONTO));
+    }
+
+    // UC-007 BR-003: un único valor por taller: cierra pronto, abierto o cerrado (por el bedel o
+    // por fecha límite vencida).
+    public SituacionTaller situacion(LocalDate fechaActual) {
+        if (cierraPronto(fechaActual)) {
+            return SituacionTaller.CIERRA_PRONTO;
+        }
+        return inscripcionAbierta(fechaActual) ? SituacionTaller.ABIERTO : SituacionTaller.CERRADO;
+    }
+
+    // UC-002 BR-005 (A6): si venció''')
+open(p,'w',encoding='utf-8',newline='').write(s.replace('\n',nl))
+EOF
+cat > $base/modelo/SituacionTaller.java <<'EOF'
+package edu.unam.talleres.modelo;
+
+// Situación que muestra el resumen (UC-007 BR-003). Se calcula con la fecha actual y no se guarda.
+public enum SituacionTaller {
+
+    ABIERTO,
+
+    CIERRA_PRONTO,
+
+    CERRADO
+}
+EOF
+cat > $base/dto/ResumenTalleres.java <<'EOF'
+package edu.unam.talleres.dto;
+
+import java.util.List;
+
+public record ResumenTalleres(long talleresAbiertos, long inscriptosVigentes, long proximosCierres,
+        List<TallerResumen> talleres) {
+}
+EOF
+cat > $base/dto/TallerResumen.java <<'EOF'
+package edu.unam.talleres.dto;
+
+public record TallerResumen(String nombre, String fechaLimite, String cupo, String estado, String claseEstado) {
+}
+EOF
+cat > $base/servicio/ResumenService.java <<'EOF'
+package edu.unam.talleres.servicio;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import edu.unam.talleres.dto.ResumenTalleres;
+import edu.unam.talleres.dto.TallerResumen;
+import edu.unam.talleres.modelo.EstadoInscripcion;
+import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.Taller;
+import edu.unam.talleres.repositorio.InscripcionRepository;
+import edu.unam.talleres.repositorio.TallerRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class ResumenService {
+
+    private static final DateTimeFormatter FORMATO_DE_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private final TallerRepository talleres;
+
+    private final InscripcionRepository inscripciones;
+
+    private final Clock reloj;
+
+    public ResumenService(TallerRepository talleres, InscripcionRepository inscripciones, Clock reloj) {
+        this.talleres = talleres;
+        this.inscripciones = inscripciones;
+        this.reloj = reloj;
+    }
+
+    // UC-007 BR-007: la consulta no modifica talleres ni inscripciones.
+    @Transactional(readOnly = true)
+    public ResumenTalleres resumen() {
+        LocalDate hoy = LocalDate.now(reloj);
+        // UC-007 BR-005: la tabla muestra todos los talleres: primero los de inscripción abierta y
+        // después los cerrados, cada grupo por fecha límite ascendente. El orden es estable, así
+        // que con la misma fecha límite queda el orden de alta.
+        List<Taller> ordenados = talleres.findAllByOrderByIdAsc().stream()
+                .sorted(Comparator.<Taller, Boolean>comparing(taller -> !taller.inscripcionAbierta(hoy))
+                        .thenComparing(Taller::getFechaLimiteInscripcion))
+                .toList();
+        Map<Taller, Long> vigentes = inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).stream()
+                .collect(Collectors.groupingBy(Inscripcion::getTaller, Collectors.counting()));
+        // UC-007 BR-004: los talleres abiertos incluyen los que cierran pronto; los inscriptos
+        // vigentes son los de todos los talleres, cualquiera sea su estado.
+        return new ResumenTalleres(
+                ordenados.stream().filter(taller -> taller.inscripcionAbierta(hoy)).count(),
+                vigentes.values().stream().mapToLong(Long::longValue).sum(),
+                ordenados.stream().filter(taller -> taller.cierraPronto(hoy)).count(),
+                ordenados.stream()
+                        .map(taller -> fila(taller, vigentes.getOrDefault(taller, 0L), hoy))
+                        .toList());
+    }
+
+    // UC-007 BR-006: fecha límite como dd/mm/aaaa y cupo como "vigentes / cupo".
+    private TallerResumen fila(Taller taller, long vigentes, LocalDate hoy) {
+        String fechaLimite = taller.getFechaLimiteInscripcion().format(FORMATO_DE_FECHA);
+        String cupo = vigentes + " / " + taller.getCupo();
+        return switch (taller.situacion(hoy)) {
+            case ABIERTO -> new TallerResumen(taller.getNombre(), fechaLimite, cupo, "Abierto", "estado-abierto");
+            case CIERRA_PRONTO ->
+                new TallerResumen(taller.getNombre(), fechaLimite, cupo, "Cierra pronto", "estado-pronto");
+            case CERRADO -> new TallerResumen(taller.getNombre(), fechaLimite, cupo, "Cerrado", "estado-cerrado");
+        };
+    }
+}
+EOF
+cat > $base/controlador/InicioController.java <<'EOF'
+package edu.unam.talleres.controlador;
+
+import edu.unam.talleres.servicio.ResumenService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class InicioController {
+
+	private final ResumenService resumenes;
+
+	public InicioController(ResumenService resumenes) {
+		this.resumenes = resumenes;
+	}
+
+	@GetMapping("/")
+	public String principal(Model model) {
+		model.addAttribute("resumen", resumenes.resumen());
+		return "inicio/principal";
+	}
+
+}
+EOF
+cat > src/main/jte/inicio/principal.jte <<'EOF'
+@param edu.unam.talleres.dto.ResumenTalleres resumen
+
+@template.layout.marco(
+        contenido = @`
+        <section class="portada-banner">
+            <h1>Inscripción a talleres</h1>
+            <p>Elegí una acción en la barra lateral.</p>
+        </section>
+
+        <section class="row g-3 mb-4" aria-label="Resumen de talleres">
+            <div class="col-md-4">
+                <article class="indicador">
+                    <h2>Talleres abiertos</h2>
+                    <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                    <p class="indicador-valor">${resumen.talleresAbiertos()}</p>
+                    <p class="indicador-detalle">Con la inscripción abierta</p>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="indicador">
+                    <h2>Inscriptos vigentes</h2>
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <p class="indicador-valor">${resumen.inscriptosVigentes()}</p>
+                    <p class="indicador-detalle">En todos los talleres</p>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="indicador">
+                    <h2>Próximos cierres</h2>
+                    <i class="bi bi-clock" aria-hidden="true"></i>
+                    <p class="indicador-valor">${resumen.proximosCierres()}</p>
+                    <p class="indicador-detalle">Cierran en 5 días o menos</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="portada-tabla">
+            <h2>Estado de los talleres</h2>
+            @if(resumen.talleres().isEmpty())
+            <p class="alert alert-info mb-0">Todavía no hay talleres cargados.</p>
+            @else
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Taller</th>
+                            <th>Fecha límite</th>
+                            <th>Cupo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for(var taller : resumen.talleres())
+                        <tr>
+                            <td>${taller.nombre()}</td>
+                            <td>${taller.fechaLimite()}</td>
+                            <td>${taller.cupo()}</td>
+                            <td><span class="estado ${taller.claseEstado()}">${taller.estado()}</span></td>
+                        </tr>
+                        @endfor
+                    </tbody>
+                </table>
+            </div>
+            @endif
+        </section>
+        `,
+        activo = "inicio"
+)
+EOF
+./mvnw -q test-compile 2>&1 | tail -30; echo "compile exit ${PIPESTATUS[0]}"; git status --short
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\InicioController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\inicio\principal.jte
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\SituacionTaller.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\dto\ResumenTalleres.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\dto\TallerResumen.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\ResumenService.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\InicioController.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\inicio\principal.jte
+[Bash] ./mvnw -q verify > /tmp/uc007-verify.log 2>&1; echo "exit $?"; grep -E 'Tests run:|FAIL|ERROR|BUILD' /tmp/uc007-verify.log | tail -30; git status --short
+[Bash] ./mvnw -q test-compile
+Compiló sin errores. Reviso qué archivos quedaron modificados y cierro.
+
+[Bash] git status --short
+Implementé UC-007: la portada (`/`) ahora muestra los tres indicadores y la tabla **Estado de los talleres**. Compila con `./mvnw -q test-compile`, incluidas las plantillas JTE.
+
+**No corrí las pruebas:** `./mvnw verify` pedía una aprobación que no tenía. Tampoco abrí la pantalla en el navegador.
+
+**Cambios**
+- `modelo/Taller.java`: agrega `cierraPronto` (plazo de 5 días) y `situacion`.
+- `modelo/SituacionTaller.java` (nuevo): Abierto, Cierra pronto o Cerrado. Se calcula al consultar y no se guarda.
+- `servicio/ResumenService.java` (nuevo): consulta de solo lectura que calcula los indicadores, ordena la tabla y da formato a las columnas.
+- `dto/ResumenTalleres.java` y `dto/TallerResumen.java` (nuevos): los datos que recibe la plantilla.
+- `controlador/InicioController.java` e `inicio/principal.jte`: muestran el resumen con la estructura de ADR-018.
+
+No hay migración, y `marco.jte` y `estilo.css` no cambiaron.
+
+**Un detalle para revisar:** sin talleres cargados (A1), dejé el título "Estado de los talleres" y debajo el mensaje, sin la tabla.
+
+No quedan preguntas abiertas sobre la especificación. No hice commit y no toqué `**Status:**`.
+
+Siguiente: /spring-boot-test UC-007
+
+Sobre los avisos de diseño del hook (`flat-type-hierarchy` en `code.html` y `diseño front/code.html`):
+
+- **Corregido:** nada.
+- **Suprimido:** nada; no agregué ninguna excepción.
+- **Pendiente:** los dos avisos. No edité esos archivos al implementar UC-007 y el hook no puede atribuirlos a esta sesión, así que tocarlos quedaría fuera de la tarea.
+
+El resultado de UC-007 no cambia. Siguiente: /spring-boot-test UC-007
+
+SesiÃ³n: a1441c92-1d50-4283-8693-05d39d5ba4b8

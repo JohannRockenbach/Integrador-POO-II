@@ -15,6 +15,8 @@ import jakarta.persistence.Version;
 @Entity
 public class Taller {
 
+    private static final int DIAS_PARA_CIERRA_PRONTO = 5;
+
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "taller_seq")
     @SequenceGenerator(name = "taller_seq", sequenceName = "taller_seq", allocationSize = 1)
@@ -157,8 +159,25 @@ public class Taller {
     // UC-002 BR-005: la inscripción está abierta si el taller está abierto y la fecha actual
     // no supera la fecha límite de inscripción, inclusive.
     // UC-005 BR-004: un taller cerrado no recibe inscripciones.
+    // UC-007 BR-001: el resumen usa esta misma condición de inscripción abierta.
     public boolean inscripcionAbierta(LocalDate fechaActual) {
         return estado == EstadoTaller.ABIERTO && !fechaActual.isAfter(fechaLimiteInscripcion);
+    }
+
+    // UC-007 BR-002: cierra pronto si la inscripción está abierta y de la fecha actual a la fecha
+    // límite hay entre 0 y 5 días.
+    public boolean cierraPronto(LocalDate fechaActual) {
+        return inscripcionAbierta(fechaActual)
+                && !fechaLimiteInscripcion.isAfter(fechaActual.plusDays(DIAS_PARA_CIERRA_PRONTO));
+    }
+
+    // UC-007 BR-003: un único valor por taller: cierra pronto, abierto o cerrado (por el bedel o
+    // por fecha límite vencida).
+    public SituacionTaller situacion(LocalDate fechaActual) {
+        if (cierraPronto(fechaActual)) {
+            return SituacionTaller.CIERRA_PRONTO;
+        }
+        return inscripcionAbierta(fechaActual) ? SituacionTaller.ABIERTO : SituacionTaller.CERRADO;
     }
 
     // UC-002 BR-005 (A6): si venció la fecha límite o el bedel cerró la inscripción, no se inscribe.
