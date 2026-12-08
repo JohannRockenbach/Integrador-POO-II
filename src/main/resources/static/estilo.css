@@ -1,0 +1,151 @@
+/* Estilo de Talleres sobre Bootstrap 5.3.3 (ADR-017). */
+
+:root {
+    --navy: #2f4156;
+    --teal: #3d6374;
+    --celeste: #c8d9e6;
+    --celeste-suave: #e8eff4;
+    --beige: #f5efeb;
+    --tinta: #1f3246;
+    --tinta-suave: #52657a;
+
+    --bs-body-bg: var(--beige);
+    --bs-body-color: var(--tinta);
+    --bs-border-color: var(--celeste);
+    --bs-border-radius: 4px;
+    --bs-border-radius-sm: 3px;
+    --bs-border-radius-lg: 6px;
+    --bs-link-color-rgb: 61, 99, 116;
+}
+
+/* Encabezado */
+.encabezado {
+    background: #fff;
+}
+
+.encabezado-titulo {
+    color: var(--navy);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.encabezado-subtitulo {
+    color: var(--tinta-suave);
+    font-size: 0.8125rem;
+}
+
+/* Disposición: barra lateral y área de trabajo */
+.cuerpo {
+    min-height: calc(100vh - 4rem);
+}
+
+.menu {
+    background: #fff;
+}
+
+.menu-titulo {
+    color: var(--tinta-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+    padding-left: 0.75rem;
+    text-transform: uppercase;
+}
+
+.menu .btn {
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    font-weight: 600;
+    text-align: left;
+}
+
+.menu .btn-outline-primary {
+    --bs-btn-color: var(--tinta);
+    --bs-btn-hover-color: var(--tinta);
+    --bs-btn-hover-bg: var(--celeste-suave);
+    --bs-btn-active-color: var(--tinta);
+    --bs-btn-active-bg: var(--celeste);
+}
+
+.menu .btn-outline-primary .bi {
+    color: var(--teal);
+}
+
+/* Panel de cada pantalla */
+.panel {
+    background: #fff;
+    border: 1px solid var(--celeste);
+    border-radius: var(--bs-border-radius-lg);
+    max-width: 60rem;
+    padding: 2rem;
+}
+
+.panel h1 {
+    border-bottom: 3px solid var(--celeste);
+    color: var(--navy);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+}
+
+.panel h2 {
+    color: var(--navy);
+    font-size: 1.375rem;
+    font-weight: 600;
+}
+
+.panel form {
+    max-width: 36rem;
+}
+
+.panel .form-label {
+    font-weight: 600;
+}
+
+/* Botones */
+.btn-primary {
+    --bs-btn-bg: var(--navy);
+    --bs-btn-border-color: var(--navy);
+    --bs-btn-hover-bg: var(--teal);
+    --bs-btn-hover-border-color: var(--teal);
+    --bs-btn-active-bg: var(--teal);
+    --bs-btn-active-border-color: var(--teal);
+    --bs-btn-focus-shadow-rgb: 61, 99, 116;
+}
+
+.btn-secondary {
+    --bs-btn-bg: var(--teal);
+    --bs-btn-border-color: var(--teal);
+    --bs-btn-hover-bg: var(--navy);
+    --bs-btn-hover-border-color: var(--navy);
+    --bs-btn-active-bg: var(--navy);
+    --bs-btn-active-border-color: var(--navy);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 0.2rem rgba(61, 99, 116, 0.25);
+}
+
+/* Tablas */
+.table thead th {
+    background: var(--celeste-suave);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+    .cuerpo {
+        flex-direction: column;
+    }
+
+    .panel {
+        padding: 1.25rem;
+    }
+}
