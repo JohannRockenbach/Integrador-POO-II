@@ -49,6 +49,7 @@ dependen del orden. Las reglas de la sección «Pruebas» están en `AGENTS.md`.
 | UC-004 | Consultar los inscriptos de un taller |
 | UC-005 | Cerrar la inscripción de un taller (extensión obligatoria) |
 | UC-006 | Editar un taller (extensión opcional) |
+| UC-007 | Consultar el resumen de talleres en la portada |
 
 Las especificaciones están en `docs/use_cases/`, junto con `docs/vision.md`, `docs/requirements.md`,
 `docs/entity_model.md`, `docs/glossary.md` y el diagrama `docs/use_cases.puml`.
@@ -105,6 +106,7 @@ Cada decisión está en `docs/adr/`:
 | 015 | La entidad valida y normaliza los datos del participante |
 | 016 | La barra lateral lleva íconos de Bootstrap Icons |
 | 017 | Estilo visual propio sobre Bootstrap |
+| 018 | La portada muestra el resumen de talleres |
 
 La ADR-008 quedó reemplazada por la ADR-009: su premisa (que el `flush` dispara el control de
 versión) era falsa, y lo demostró la prueba de concurrencia real.
