@@ -80,6 +80,44 @@ public class Taller {
         this.estado = EstadoTaller.ABIERTO;
     }
 
+    // UC-006 BR-001: la edición corrige solo el nombre, la fecha de inicio, la fecha límite de
+    // inscripción y el cupo; la fecha de alta y el estado del taller no se editan.
+    // UC-006 BR-002: al guardar se vuelven a validar las reglas del alta (UC-001 BR-001 y BR-002)
+    // contra la fecha de alta guardada, que no cambia. El nombre admite hasta 100 caracteres.
+    // UC-006 BR-004: la edición no toca las inscripciones del taller.
+    // UC-006 BR-005: la fecha límite puede quedar en el pasado si sigue siendo posterior a la
+    // fecha de alta; el estado del taller no cambia.
+    public void editar(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo) {
+        if (nombre == null || nombre.isBlank()) {
+            throw new TallerException("El nombre es obligatorio.");
+        }
+        if (nombre.strip().length() > 100) {
+            throw new TallerException("El nombre admite hasta 100 caracteres.");
+        }
+        if (fecha == null) {
+            throw new TallerException("La fecha de inicio es obligatoria.");
+        }
+        if (fechaLimiteInscripcion == null) {
+            throw new TallerException("La fecha límite de inscripción es obligatoria.");
+        }
+        if (!fecha.isAfter(fechaAlta)) {
+            throw new TallerException("La fecha de inicio debe ser posterior a la fecha de alta.");
+        }
+        if (!fechaLimiteInscripcion.isAfter(fechaAlta)) {
+            throw new TallerException("La fecha límite de inscripción debe ser posterior a la fecha de alta.");
+        }
+        if (fechaLimiteInscripcion.isAfter(fecha)) {
+            throw new TallerException("La fecha límite de inscripción no puede ser posterior a la fecha de inicio.");
+        }
+        if (cupo < 1 || cupo > 100) {
+            throw new TallerException("El cupo debe ser un número entero mayor que cero y menor o igual a cien.");
+        }
+        this.nombre = nombre.strip();
+        this.fecha = fecha;
+        this.fechaLimiteInscripcion = fechaLimiteInscripcion;
+        this.cupo = cupo;
+    }
+
     public Long getId() {
         return id;
     }
@@ -88,8 +126,28 @@ public class Taller {
         return nombre;
     }
 
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
     public LocalDate getFechaAlta() {
         return fechaAlta;
+    }
+
+    public LocalDate getFechaLimiteInscripcion() {
+        return fechaLimiteInscripcion;
+    }
+
+    public int getCupo() {
+        return cupo;
+    }
+
+    public EstadoTaller getEstado() {
+        return estado;
+    }
+
+    public long getVersion() {
+        return version;
     }
 
     // UC-002 BR-005: la inscripción está abierta si el taller está abierto y la fecha actual
