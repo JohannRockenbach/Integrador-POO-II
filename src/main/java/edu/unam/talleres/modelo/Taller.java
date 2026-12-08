@@ -4,6 +4,8 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -29,13 +31,16 @@ public class Taller {
 
     private int cupo;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20, nullable = false)
+    private EstadoTaller estado;
+
     @Version
     private long version;
 
     protected Taller() {
     }
 
-    // UC-001 BR-003: el taller nace abierto; no existe otro estado.
     public Taller(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,
             LocalDate fechaDeAlta) {
         // UC-001 BR-001: el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo son obligatorios.
@@ -66,6 +71,8 @@ public class Taller {
         this.fecha = fecha;
         this.fechaLimiteInscripcion = fechaLimiteInscripcion;
         this.cupo = cupo;
+        // UC-001 BR-003: el taller nace con el estado abierto.
+        this.estado = EstadoTaller.ABIERTO;
     }
 
     public Long getId() {

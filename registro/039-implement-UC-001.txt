@@ -1,0 +1,54 @@
+Comando: /implement UC-001
+Modelo: sonnet
+Inicio: 2026-12-08 11:40:24
+Fin: 2026-12-08 11:43:09  cÃ³digo de salida: 0
+
+El mensaje llegó como `C:/Program Files/Git/implement UC-001` porque Git Bash convirtió `/implement` en una ruta. Lo tomo como `/implement UC-001`.
+
+[Skill] 
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\skills-siempre-con-ejecutar-sh.md
+[Read] C:\Users\biter\.claude\projects\C--Users-biter-OneDrive-Desktop-1--UNAM-3ER-A-O-2DO-CUATRIMESTRE-POO-2-IntegradorPOO2-Integrador-POO-II\memory\commits-a-nombre-del-usuario.md
+[Bash] cat ejecutar.sh; echo ----; git status --short; echo ----; ls docs docs/use_cases docs/adr src/main/java/edu/unam/talleres/* src/main/jte src/main/jte/* src/main/resources src/main/resources/db/migration src/test/java/edu/unam/talleres; echo ----; ls registro | tail -15; echo; git log --oneline -15
+[Bash] cat docs/use_cases/UC-001*.md; cat docs/requirements.md; cat docs/glossary.md docs/entity_model.md docs/pantalla.md
+[Bash] for f in docs/adr/*.md; do echo "=== $f"; cat "$f"; done
+[Bash] cd src/main; for f in java/edu/unam/talleres/{*,modelo/*,repositorio/*,dto/*}.java java/edu/unam/talleres/servicio/TallerService.java java/edu/unam/talleres/controlador/{TallerController,InicioController}.java; do echo "=== $f"; cat "$f"; done; for f in resources/db/migration/* resources/application.properties jte/alta/formulario.jte jte/layout/marco.jte; do echo "=== $f"; cat "$f"; done
+[Bash] cat docs/adr/ADR-001.md docs/adr/ADR-002.md docs/adr/ADR-003.md docs/adr/ADR-004.md docs/adr/ADR-005.md docs/adr/ADR-006.md docs/adr/ADR-007.md docs/adr/ADR-008.md docs/adr/ADR-009.md docs/adr/ADR-010.md docs/adr/ADR-011.md docs/adr/ADR-012.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\TallerService.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\TallerController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\alta\formulario.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\resources\db\migration\V001__create_taller_table.sql
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\resources\db\migration\V003__add_fecha_limite_inscripcion_to_taller.sql
+[Grep] new Taller\(|UC-001|UC-005|EstadoTaller|estaAbierto|inscripcionAbierta|InscripcionAbierta
+[Bash] sed -n '100,180p' src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java; sed -n '112,125p' src/test/java/edu/unam/talleres/TallerTest.java; cat src/main/java/edu/unam/talleres/modelo/Inscripcion.java src/main/java/edu/unam/talleres/modelo/EstadoInscripcion.java
+[Grep] (?i)insert\s+into|Flyway|JdbcTemplate
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\EstadoTaller.java
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\resources\db\migration\V004__add_estado_to_taller.sql
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+Ahora compilo y corro las pruebas existentes para confirmar que la migración aplica y que Hibernate la valida.
+
+[Bash] ./mvnw -q test-compile 2>&1 | tail -30; echo "compile exit ${PIPESTATUS[0]}"; ./mvnw verify 2>&1 | grep -E "Tests run:|FAIL|ERROR|BUILD|V004|Migrating|Successfully applied" | tail -40
+[Bash] ./mvnw -q test-compile
+[Bash] ./mvnw verify 2>&1 | grep -E "Tests run:|FAIL|ERROR|BUILD|Successfully applied" | tail -30; git status --short
+Implementé el cambio de UC-001: el taller ahora nace con estado `ABIERTO` y ese estado se guarda en la base (BR-003, ADR-011). `./mvnw verify` pasa, con 75 pruebas de servidor y 21 de navegador sin fallos.
+
+**Cambios**
+- `modelo/EstadoTaller.java` (nuevo): enum con `ABIERTO` y `CERRADO`.
+- `modelo/Taller.java`: nuevo campo `estado`, que el constructor deja en `ABIERTO`. También actualicé el comentario de BR-003, que todavía decía "no existe otro estado".
+- `V004__add_estado_to_taller.sql` (nueva): agrega la columna, deja `ABIERTO` los talleres existentes y solo admite esos dos valores.
+
+El formulario, el controlador y el servicio no cambian.
+
+**Pendiente para otros casos de uso**
+- **UC-002:** `inscripcionAbierta` todavía mira solo la fecha límite; falta que también tenga en cuenta el estado.
+- **UC-005:** faltan `cerrar()`, la pantalla y el botón lateral (ADR-012).
+
+Hoy nada puede dejar un taller en `CERRADO`, así que esto todavía no afecta el comportamiento.
+
+No quedan preguntas abiertas sobre UC-001. Las pruebas actuales aún no comprueban que se guarde `estado = 'ABIERTO'`. No hice el commit porque lo hace `ejecutar.sh`.
+
+Siguiente: `/spring-boot-test UC-001` (con `./ejecutar.sh spring-boot-test UC-001`).
+
+SesiÃ³n: 1329b71c-aacb-45be-941f-e40ccb7d354a
