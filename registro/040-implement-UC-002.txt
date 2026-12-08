@@ -1,0 +1,44 @@
+Comando: /implement UC-002
+Modelo: sonnet
+Inicio: 2026-12-08 11:43:27
+Fin: 2026-12-08 11:45:39  cÃ³digo de salida: 0
+
+[Skill] 
+[Bash] git status --short; git ls-files; echo ---; ls docs docs/use_cases docs/adr registro 2>/dev/null
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Bash] cat docs/requirements.md docs/glossary.md docs/entity_model.md docs/pantalla.md
+[Bash] for f in docs/adr/*.md; do echo "=== $f"; cat "$f"; done
+[Bash] cd src/main/java/edu/unam/talleres; cat modelo/Taller.java modelo/EstadoTaller.java modelo/Inscripcion.java modelo/InscripcionException.java servicio/InscripcionService.java servicio/InscripcionTransaccional.java controlador/InscripcionController.java
+[Bash] cat src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java src/main/java/edu/unam/talleres/dto/TallerOpcion.java src/main/java/edu/unam/talleres/repositorio/*.java src/main/jte/inscribir/formulario.jte src/main/resources/db/migration/*.sql src/main/resources/application.properties pom.xml; git show --stat HEAD
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && cat docs/adr/ADR-001.md docs/adr/ADR-002.md docs/adr/ADR-003.md docs/adr/ADR-004.md docs/adr/ADR-005.md docs/adr/ADR-006.md
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && cat docs/adr/ADR-007.md docs/adr/ADR-008.md docs/adr/ADR-009.md docs/adr/ADR-010.md docs/adr/ADR-011.md docs/adr/ADR-012.md
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && cat src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java src/main/java/edu/unam/talleres/dto/TallerOpcion.java src/main/java/edu/unam/talleres/repositorio/*.java src/main/jte/inscribir/formulario.jte
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && cat src/main/resources/db/migration/*.sql src/main/resources/application.properties pom.xml
+[Grep] inscripcionAbierta|controlarInscripcionAbierta|EstadoTaller|length\(\)|maxlength|@Size
+Estoy reconciliando UC-002 con ADR-011: `inscripcionAbierta` hoy mira solo la fecha límite y le falta el estado del taller. Hago ese cambio y compilo.
+
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Bash] ./mvnw -q test-compile 2>&1 | tail -30; echo "exit=${PIPESTATUS[0]}"; git status --short
+[Bash] ./mvnw -q test-compile
+[Bash] ./mvnw -q verify
+[Grep] BUILD|Tests run:|\[ERROR\]|FAIL
+[Bash] cat target/surefire-reports/*.txt target/failsafe-reports/*.txt; git status --short; git diff --stat
+Reconcilié UC-002: un taller cerrado ya no se ofrece ni acepta inscripciones. `./mvnw verify` pasa, con 75 pruebas de surefire y 21 de Playwright sin fallos.
+
+**El cambio**, en `src/main/java/edu/unam/talleres/modelo/Taller.java`: `inscripcionAbierta` miraba solo la fecha límite y ahora exige además que el taller esté `ABIERTO` (BR-005, ADR-011). La lista de talleres y la confirmación (A6) ya usaban ese método, así que el mensaje sigue siendo "La inscripción al taller ya cerró." No hizo falta tocar el servicio, el controlador, la plantilla ni las migraciones.
+
+**Lo que todavía no está cubierto**
+- Ninguna prueba ejercita un taller cerrado.
+- Desde la pantalla aún no se puede cerrar un taller: `cerrar()` y su botón en la barra lateral (ADR-012) corresponden a UC-005.
+
+**Pregunta abierta: UC-002 A1**
+
+El caso dice "algún dato es inválido" pero no define cuál. El modelo de entidades limita el documento a 9 caracteres y el nombre a 100, y el código no controla ninguno de los dos. Por lo que se ve en el código (no lo probé), un documento como `30.123.456` daría un error técnico en lugar de un mensaje en la pantalla.
+
+Esto ya pasaba antes de este cambio y lo dejé como estaba. Hay que decidir si esos largos se rechazan con un mensaje y si el documento admite puntos. Se puede definir con `/use-case-spec UC-002` y después volver a correr `/implement UC-002`.
+
+No edité `**Status:**` ni hice commit.
+
+Siguiente: `/spring-boot-test UC-002`
+
+SesiÃ³n: 89d0fef1-3ac8-46ca-8857-2ffd00935664

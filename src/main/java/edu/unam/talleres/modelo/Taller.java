@@ -83,12 +83,13 @@ public class Taller {
         return nombre;
     }
 
-    // UC-002 BR-005: se inscribe hasta la fecha límite de inscripción, inclusive.
+    // UC-002 BR-005: la inscripción está abierta si el taller está abierto y la fecha actual
+    // no supera la fecha límite de inscripción, inclusive.
     public boolean inscripcionAbierta(LocalDate fechaActual) {
-        return !fechaActual.isAfter(fechaLimiteInscripcion);
+        return estado == EstadoTaller.ABIERTO && !fechaActual.isAfter(fechaLimiteInscripcion);
     }
 
-    // UC-002 BR-005 (A6): si la inscripción ya cerró, no se inscribe.
+    // UC-002 BR-005 (A6): si venció la fecha límite o el bedel cerró la inscripción, no se inscribe.
     public void controlarInscripcionAbierta(LocalDate fechaActual) {
         if (!inscripcionAbierta(fechaActual)) {
             throw new InscripcionException("La inscripción al taller ya cerró.");
