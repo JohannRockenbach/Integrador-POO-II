@@ -1,0 +1,37 @@
+Comando: /spring-boot-test UC-002 AgregÃ¡ solo las pruebas de BR-007 y BR-008 (flujo A1): unitarias en InscripcionTest con los casos borde de 6, 7 y 9 dÃ­gitos, un documento con letras, un nombre con nÃºmeros y la normalizaciÃ³n de mayÃºsculas, espacios, guiones y apÃ³strofos; y con MockMvc, que un documento con letras y un nombre con nÃºmeros muestran el mensaje, conservan los datos y no inscriben, y que un nombre en minÃºsculas se guarda normalizado. AjustÃ¡ las dos pruebas que fallan porque ahora el nombre se guarda con mayÃºscula inicial. No repitas las pruebas que ya existen.
+Modelo: sonnet
+Inicio: 2026-12-08 19:17:14
+Fin: 2026-12-08 19:22:49  cÃ³digo de salida: 0
+
+[Glob] docs/**/*.md
+[Glob] src/**/*.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-015.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Inscripcion.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\InscripcionTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteTest.java
+[Bash] ./mvnw -q test 2>&1 | grep -E "Tests run:|FAIL|ERROR\]" | head -60
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\InscripcionTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\InscripcionTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteTest.java
+[Bash] ./mvnw verify 2>&1 | grep -E "Tests run:|FAIL|ERROR|BUILD" | grep -vE "Time elapsed: [0-9.]+ s -- in" | tail -40; git status --short
+Agregué las pruebas de BR-007 y BR-008 y ajusté las dos que fallaban. `./mvnw verify` pasa completo: 125 pruebas y 34 `*IT`, sin fallos.
+
+**`InscripcionTest`**
+- **Documento:** 6 dígitos se rechaza, 7 se acepta y con letras se rechaza.
+- **Nombre:** con números se rechaza.
+- **Normalización:** una prueba para mayúsculas y espacios, y otra para guiones y los dos apóstrofos.
+- **9 dígitos:** ya lo probaba `aceptaUnNombreDe100CaracteresYUnDocumentoDe9`, así que solo le sumé BR-007 a la anotación.
+- **Pruebas ajustadas:** esa y `losEspaciosDeLosExtremosNoCuentanParaElLargo` ahora esperan la mayúscula inicial.
+
+**`UC002InscribirUnParticipanteTest` (MockMvc)**
+- Un documento con letras y un nombre con números muestran el mensaje, conservan los datos y no inscriben.
+- Un nombre en minúsculas se guarda normalizado.
+
+**Sin probar:** BR-008 exige al menos una letra, y no hay prueba para un nombre como `-'-`. No estaba en tu lista; si querés, la agrego.
+
+No hice commit. En la carpeta del proyecto hay un `stitch_workshop_management_redesign.zip` sin seguimiento que no creé yo; conviene no incluirlo en el commit.
+
+Siguiente: /coverage-check UC-002
+
+SesiÃ³n: 8ac65c94-206d-4118-8bc4-498ab0e988d3

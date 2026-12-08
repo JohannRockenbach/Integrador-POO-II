@@ -212,6 +212,63 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-007" })
+    void conLetrasEnElDocumentoMuestraMensajeYConservaLosDatos() throws Exception {
+        Taller taller = taller("Cerámica", 5);
+
+        MvcResult resultado = mvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", "Ana Pérez")
+                .param("documento", "3011122A"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andReturn();
+
+        String html = cuerpo(resultado);
+        assertThat(html).contains("El documento admite solo números, entre 7 y 9 dígitos.");
+        assertThat(html).contains("value=\"" + taller.getId() + "\" selected");
+        assertThat(html).contains("value=\"Ana Pérez\"");
+        assertThat(html).contains("value=\"3011122A\"");
+        assertThat(inscripcionRepository.count()).isZero();
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-008" })
+    void conNumerosEnElNombreMuestraMensajeYConservaLosDatos() throws Exception {
+        Taller taller = taller("Cerámica", 5);
+
+        MvcResult resultado = mvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", "Ana Pérez 2")
+                .param("documento", "30111222"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andReturn();
+
+        String html = cuerpo(resultado);
+        assertThat(html).contains("El nombre admite solo letras, espacios, apóstrofos y guiones.");
+        assertThat(html).contains("value=\"" + taller.getId() + "\" selected");
+        assertThat(html).contains("value=\"Ana Pérez 2\"");
+        assertThat(html).contains("value=\"30111222\"");
+        assertThat(inscripcionRepository.count()).isZero();
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = { "BR-008" })
+    void guardaNormalizadoUnNombreEnMinusculas() throws Exception {
+        Taller taller = taller("Cerámica", 5);
+
+        mvc.perform(post("/inscripciones")
+                .param("tallerId", taller.getId().toString())
+                .param("nombre", "ana pérez")
+                .param("documento", "30111222"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"));
+
+        assertThat(vigentes(taller)).extracting(Inscripcion::getNombre).containsExactly("Ana Pérez");
+    }
+
+    @Test
     @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = { "BR-002" })
     void conCupoCompletoMuestraMensajeYNoInscribe() throws Exception {
         Taller taller = taller("Cerámica", 1);

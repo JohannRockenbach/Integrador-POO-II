@@ -73,12 +73,12 @@ class InscripcionTest {
         assertThat(inscripcion.getDocumento()).isEqualTo("12345678");
     }
 
-    @UseCase(id = "UC-002", businessRules = { "BR-006" })
+    @UseCase(id = "UC-002", businessRules = { "BR-006", "BR-007" })
     @Test
     void aceptaUnNombreDe100CaracteresYUnDocumentoDe9() {
         Inscripcion inscripcion = new Inscripcion(unTaller(), "a".repeat(100), "1".repeat(9));
 
-        assertThat(inscripcion.getNombre()).isEqualTo("a".repeat(100));
+        assertThat(inscripcion.getNombre()).isEqualTo("A" + "a".repeat(99));
         assertThat(inscripcion.getDocumento()).isEqualTo("1".repeat(9));
     }
 
@@ -104,8 +104,56 @@ class InscripcionTest {
         Inscripcion inscripcion = new Inscripcion(unTaller(),
                 "  " + "a".repeat(100) + "  ", "  " + "1".repeat(9) + "  ");
 
-        assertThat(inscripcion.getNombre()).isEqualTo("a".repeat(100));
+        assertThat(inscripcion.getNombre()).isEqualTo("A" + "a".repeat(99));
         assertThat(inscripcion.getDocumento()).isEqualTo("1".repeat(9));
+    }
+
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-007" })
+    @Test
+    void rechazaElDocumentoDe6Digitos() {
+        assertThatThrownBy(() -> new Inscripcion(unTaller(), "Ana Pérez", "123456"))
+                .isInstanceOf(InscripcionException.class)
+                .hasMessage("El documento admite solo números, entre 7 y 9 dígitos.");
+    }
+
+    @UseCase(id = "UC-002", businessRules = { "BR-007" })
+    @Test
+    void aceptaUnDocumentoDe7Digitos() {
+        Inscripcion inscripcion = new Inscripcion(unTaller(), "Ana Pérez", "1234567");
+
+        assertThat(inscripcion.getDocumento()).isEqualTo("1234567");
+    }
+
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-007" })
+    @Test
+    void rechazaElDocumentoConLetras() {
+        assertThatThrownBy(() -> new Inscripcion(unTaller(), "Ana Pérez", "1234567A"))
+                .isInstanceOf(InscripcionException.class)
+                .hasMessage("El documento admite solo números, entre 7 y 9 dígitos.");
+    }
+
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-008" })
+    @Test
+    void rechazaElNombreConNumeros() {
+        assertThatThrownBy(() -> new Inscripcion(unTaller(), "Ana Pérez 2", "12345678"))
+                .isInstanceOf(InscripcionException.class)
+                .hasMessage("El nombre admite solo letras, espacios, apóstrofos y guiones.");
+    }
+
+    @UseCase(id = "UC-002", businessRules = { "BR-008" })
+    @Test
+    void normalizaLasMayusculasYLosEspaciosDelNombre() {
+        Inscripcion inscripcion = new Inscripcion(unTaller(), "  mARÍA    jOSÉ   ÑANDÚ  ", "12345678");
+
+        assertThat(inscripcion.getNombre()).isEqualTo("María José Ñandú");
+    }
+
+    @UseCase(id = "UC-002", businessRules = { "BR-008" })
+    @Test
+    void poneMayusculaDespuesDeCadaGuionYApostrofo() {
+        Inscripcion inscripcion = new Inscripcion(unTaller(), "ANA-maría o'connor d’ELÍA", "12345678");
+
+        assertThat(inscripcion.getNombre()).isEqualTo("Ana-María O'Connor D’Elía");
     }
 
     @UseCase(id = "UC-003", businessRules = { "BR-001" })
