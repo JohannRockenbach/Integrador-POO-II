@@ -16,6 +16,7 @@ Actividad de extensión con nombre, fecha y cupo que recibe inscripciones.
 | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |
 | nombre | Nombre del taller | String | 100 | Not Null |
 | fecha | Fecha de inicio del taller | Date | - | Not Null |
+| fechaAlta | Fecha en que el bedel dio de alta el taller (columna fecha_alta); se usa para validar las fechas del alta | Date | - | Not Null |
 | fechaLimiteInscripcion | Última fecha en que se admiten inscripciones (columna fecha_limite_inscripcion); cumple fecha de alta < fechaLimiteInscripcion <= fecha | Date | - | Not Null |
 | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |
 | estado | Estado del taller (enum EstadoTaller); nace ABIERTO | String | 20 | Not Null, Values: ABIERTO, CERRADO |
