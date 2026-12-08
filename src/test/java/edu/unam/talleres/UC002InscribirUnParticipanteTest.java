@@ -21,6 +21,7 @@ import edu.unam.talleres.repositorio.InscripcionRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
 import edu.unam.talleres.servicio.InscripcionTransaccional;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.context.annotation.Import;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -32,6 +33,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(RelojFijo.class)
 class UC002InscribirUnParticipanteTest {
 
     @Autowired
@@ -53,7 +55,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     private Taller taller(String nombre, int cupo) {
-        return tallerRepository.save(new Taller(nombre, LocalDate.now().plusDays(10), cupo));
+        return tallerRepository.save(new Taller(nombre, RelojFijo.HOY.plusDays(10), RelojFijo.HOY.plusDays(5), cupo, RelojFijo.HOY));
     }
 
     private String cuerpo(MvcResult resultado) throws Exception {

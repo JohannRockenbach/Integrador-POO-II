@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class InscripcionTest {
 
     private static Taller unTaller() {
-        return new Taller("Cerámica", LocalDate.now().plusDays(10), 5);
+        return new Taller("Cerámica", RelojFijo.HOY.plusDays(10), RelojFijo.HOY.plusDays(5), 5, RelojFijo.HOY);
     }
 
     @UseCase(id = "UC-002", businessRules = { "BR-004" })

@@ -19,6 +19,7 @@ import edu.unam.talleres.repositorio.InscripcionRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
 import edu.unam.talleres.servicio.InscripcionService;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.context.annotation.Import;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,6 +30,7 @@ import org.springframework.boot.test.context.SpringBootTest;
  * Una prueba que simula el conflicto pasaría aunque la traducción estuviera mal.
  */
 @SpringBootTest
+@Import(RelojFijo.class)
 class ConcurrenciaInscripcionTest {
 
     private static final int INTENTOS = 5;
@@ -56,7 +58,7 @@ class ConcurrenciaInscripcionTest {
 
         for (int intento = 0; intento < INTENTOS; intento++) {
             Taller taller = talleres.saveAndFlush(
-                    new Taller("Cerámica " + intento, LocalDate.now().plusDays(10), 10));
+                    new Taller("Cerámica " + intento, RelojFijo.HOY.plusDays(10), RelojFijo.HOY.plusDays(5), 10, RelojFijo.HOY));
 
             List<Throwable> fallos = new ArrayList<>();
             int confirmadas = inscribirEnParalelo(taller, fallos);

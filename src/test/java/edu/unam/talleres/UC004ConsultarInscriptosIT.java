@@ -20,12 +20,14 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.context.annotation.Import;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(RelojFijo.class)
 class UC004ConsultarInscriptosIT {
 
     private static final String SIN_INSCRIPTOS = "El taller no tiene inscriptos vigentes.";
@@ -72,7 +74,7 @@ class UC004ConsultarInscriptosIT {
     }
 
     private Taller taller(String nombre, int cupo) {
-        return tallerRepository.save(new Taller(nombre, LocalDate.now().plusDays(10), cupo));
+        return tallerRepository.save(new Taller(nombre, RelojFijo.HOY.plusDays(10), RelojFijo.HOY.plusDays(5), cupo, RelojFijo.HOY));
     }
 
     private Inscripcion inscripcion(Taller taller, String nombre, String documento) {

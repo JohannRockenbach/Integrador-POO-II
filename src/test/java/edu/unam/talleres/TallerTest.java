@@ -12,52 +12,96 @@ import edu.unam.talleres.modelo.TallerException;
 import org.junit.jupiter.api.Test;
 
 /**
- * Pruebas unitarias de la entidad Taller: cada regla de UC-001 y sus casos
- * borde, sin base de datos ni contexto de Spring (ADR-002).
+ * Pruebas unitarias de la entidad Taller: cada regla de UC-001, UC-002 y sus
+ * casos borde, sin base de datos ni contexto de Spring (ADR-002).
+ *
+ * La fecha de alta se pasa como parámetro (ADR-010), así que las pruebas no
+ * dependen del día en que se ejecutan.
  */
 class TallerTest {
 
-    private static LocalDate enDiezDias() {
-        return LocalDate.now().plusDays(10);
+    private static final LocalDate HOY = RelojFijo.HOY;
+
+    private static LocalDate inicio() {
+        return HOY.plusDays(10);
+    }
+
+    private static LocalDate limite() {
+        return HOY.plusDays(5);
+    }
+
+    private static Taller unTaller(int cupo) {
+        return new Taller("Cerámica", inicio(), limite(), cupo, HOY);
     }
 
     @UseCase(id = "UC-001", businessRules = { "BR-001" })
     @Test
     void rechazaElNombreNuloOEnBlanco() {
-        assertThatThrownBy(() -> new Taller(null, enDiezDias(), 5))
+        assertThatThrownBy(() -> new Taller(null, inicio(), limite(), 5, HOY))
                 .isInstanceOf(TallerException.class)
                 .hasMessage("El nombre es obligatorio.");
 
-        assertThatThrownBy(() -> new Taller("   ", enDiezDias(), 5))
+        assertThatThrownBy(() -> new Taller("   ", inicio(), limite(), 5, HOY))
                 .isInstanceOf(TallerException.class)
                 .hasMessage("El nombre es obligatorio.");
     }
 
     @UseCase(id = "UC-001", businessRules = { "BR-001" })
     @Test
-    void rechazaLaFechaNula() {
-        assertThatThrownBy(() -> new Taller("Cerámica", null, 5))
+    void rechazaLaFechaDeInicioNula() {
+        assertThatThrownBy(() -> new Taller("Cerámica", null, limite(), 5, HOY))
                 .isInstanceOf(TallerException.class)
-                .hasMessage("La fecha es obligatoria.");
+                .hasMessage("La fecha de inicio es obligatoria.");
     }
 
     @UseCase(id = "UC-001", businessRules = { "BR-001" })
     @Test
-    void rechazaLaFechaQueNoEsPosteriorAHoy() {
-        assertThatThrownBy(() -> new Taller("Cerámica", LocalDate.now(), 5))
+    void rechazaLaFechaLimiteNula() {
+        assertThatThrownBy(() -> new Taller("Cerámica", inicio(), null, 5, HOY))
                 .isInstanceOf(TallerException.class)
-                .hasMessage("La fecha debe ser posterior a la fecha actual.");
+                .hasMessage("La fecha límite de inscripción es obligatoria.");
+    }
 
-        assertThatThrownBy(() -> new Taller("Cerámica", LocalDate.now().minusDays(1), 5))
+    @UseCase(id = "UC-001", scenario = "A1: Fechas inválidas", businessRules = { "BR-001" })
+    @Test
+    void rechazaLaFechaDeInicioQueNoEsPosteriorALaFechaDeAlta() {
+        assertThatThrownBy(() -> new Taller("Cerámica", HOY, limite(), 5, HOY))
                 .isInstanceOf(TallerException.class)
-                .hasMessage("La fecha debe ser posterior a la fecha actual.");
+                .hasMessage("La fecha de inicio debe ser posterior a la fecha de alta.");
+
+        assertThatThrownBy(() -> new Taller("Cerámica", HOY.minusDays(1), limite(), 5, HOY))
+                .isInstanceOf(TallerException.class)
+                .hasMessage("La fecha de inicio debe ser posterior a la fecha de alta.");
+    }
+
+    @UseCase(id = "UC-001", scenario = "A1: Fechas inválidas", businessRules = { "BR-001" })
+    @Test
+    void rechazaLaFechaLimiteQueNoEsPosteriorALaFechaDeAlta() {
+        assertThatThrownBy(() -> new Taller("Cerámica", inicio(), HOY, 5, HOY))
+                .isInstanceOf(TallerException.class)
+                .hasMessage("La fecha límite de inscripción debe ser posterior a la fecha de alta.");
+    }
+
+    @UseCase(id = "UC-001", scenario = "A1: Fechas inválidas", businessRules = { "BR-001" })
+    @Test
+    void rechazaLaFechaLimitePosteriorALaFechaDeInicio() {
+        assertThatThrownBy(() -> new Taller("Cerámica", inicio(), inicio().plusDays(1), 5, HOY))
+                .isInstanceOf(TallerException.class)
+                .hasMessage("La fecha límite de inscripción no puede ser posterior a la fecha de inicio.");
+    }
+
+    @UseCase(id = "UC-001", businessRules = { "BR-001" })
+    @Test
+    void aceptaLaFechaLimiteIgualALaFechaDeInicio() {
+        assertThatCode(() -> new Taller("Cerámica", inicio(), inicio(), 5, HOY))
+                .doesNotThrowAnyException();
     }
 
     @UseCase(id = "UC-001", businessRules = { "BR-002" })
     @Test
     void rechazaElCupoFueraDeRango() {
         for (int cupo : new int[] { 0, -1, 101 }) {
-            assertThatThrownBy(() -> new Taller("Cerámica", enDiezDias(), cupo))
+            assertThatThrownBy(() -> new Taller("Cerámica", inicio(), limite(), cupo, HOY))
                     .isInstanceOf(TallerException.class)
                     .hasMessage("El cupo debe ser un número entero mayor que cero y menor o igual a cien.");
         }
@@ -66,36 +110,46 @@ class TallerTest {
     @UseCase(id = "UC-001", businessRules = { "BR-002" })
     @Test
     void aceptaLosCuposDeLosExtremos() {
-        assertThatCode(() -> new Taller("Cerámica", enDiezDias(), 1)).doesNotThrowAnyException();
-        assertThatCode(() -> new Taller("Cerámica", enDiezDias(), 100)).doesNotThrowAnyException();
+        assertThatCode(() -> unTaller(1)).doesNotThrowAnyException();
+        assertThatCode(() -> unTaller(100)).doesNotThrowAnyException();
     }
 
     @UseCase(id = "UC-001", businessRules = { "BR-003" })
     @Test
     void naceAbiertoYPuedeRecibirInscripciones() {
-        Taller taller = new Taller("Cerámica", enDiezDias(), 5);
-
-        assertThat(taller.inscribir("Ana Pérez", "30111222", 0, false)).isNotNull();
+        assertThat(unTaller(5).inscribir("Ana Pérez", "30111222", 0, false)).isNotNull();
     }
 
     @UseCase(id = "UC-001", businessRules = { "BR-001" })
     @Test
     void guardaElNombreSinEspaciosAlRededor() {
-        Taller taller = new Taller("  Cerámica  ", enDiezDias(), 5);
+        Taller taller = new Taller("  Cerámica  ", inicio(), limite(), 5, HOY);
 
         assertThat(taller.getNombre()).isEqualTo("Cerámica");
     }
 
-    @UseCase(id = "UC-001", businessRules = { "BR-001" })
+    @UseCase(id = "UC-002", businessRules = { "BR-005" })
     @Test
-    void aceptaLaFechaDeManiana() {
-        assertThatCode(() -> new Taller("Cerámica", LocalDate.now().plusDays(1), 5)).doesNotThrowAnyException();
+    void laInscripcionEstaAbiertaHastaLaFechaLimiteInclusive() {
+        Taller taller = unTaller(5);
+
+        assertThat(taller.inscripcionAbierta(limite().minusDays(1))).isTrue();
+        assertThat(taller.inscripcionAbierta(limite())).isTrue();
+        assertThat(taller.inscripcionAbierta(limite().plusDays(1))).isFalse();
+    }
+
+    @UseCase(id = "UC-002", scenario = "A6: La inscripción ya cerró", businessRules = { "BR-005" })
+    @Test
+    void rechazaLaInscripcionCuandoYaCerro() {
+        assertThatThrownBy(() -> unTaller(5).controlarInscripcionAbierta(limite().plusDays(1)))
+                .isInstanceOf(InscripcionException.class)
+                .hasMessage("La inscripción al taller ya cerró.");
     }
 
     @UseCase(id = "UC-002", businessRules = { "BR-002" })
     @Test
     void inscribeMientrasLasVigentesNoCubranElCupo() {
-        Taller taller = new Taller("Cerámica", enDiezDias(), 5);
+        Taller taller = unTaller(5);
 
         assertThat(taller.inscribir("Ana Pérez", "30111222", 0, false)).isNotNull();
         assertThat(taller.inscribir("Ana Pérez", "30111222", 4, false)).isNotNull();
@@ -104,19 +158,7 @@ class TallerTest {
     @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = { "BR-002" })
     @Test
     void rechazaLaInscripcionCuandoElCupoEstaLleno() {
-        Taller taller = new Taller("Cerámica", enDiezDias(), 5);
-
-        assertThatThrownBy(() -> taller.inscribir("Ana Pérez", "30111222", 5, false))
-                .isInstanceOf(InscripcionException.class)
-                .hasMessage("El taller ya no tiene lugar.");
-    }
-
-    @UseCase(id = "UC-002", scenario = "A2: Cupo completo", businessRules = { "BR-002" })
-    @Test
-    void rechazaLaInscripcionSiLasVigentesSuperanElCupo() {
-        Taller taller = new Taller("Cerámica", enDiezDias(), 5);
-
-        assertThatThrownBy(() -> taller.inscribir("Ana Pérez", "30111222", 6, false))
+        assertThatThrownBy(() -> unTaller(5).inscribir("Ana Pérez", "30111222", 5, false))
                 .isInstanceOf(InscripcionException.class)
                 .hasMessage("El taller ya no tiene lugar.");
     }
@@ -124,7 +166,7 @@ class TallerTest {
     @UseCase(id = "UC-002", businessRules = { "BR-002" })
     @Test
     void conCupoUnoAceptaUnaInscripcionYRechazaLaSiguiente() {
-        Taller taller = new Taller("Cerámica", enDiezDias(), 1);
+        Taller taller = unTaller(1);
 
         assertThat(taller.inscribir("Ana Pérez", "30111222", 0, false)).isNotNull();
         assertThatThrownBy(() -> taller.inscribir("Luis Gómez", "30999888", 1, false))
@@ -135,7 +177,7 @@ class TallerTest {
     @UseCase(id = "UC-002", businessRules = { "BR-002" })
     @Test
     void conCupoCienAceptaLaInscripcionNumeroCienYRechazaLaCientoUno() {
-        Taller taller = new Taller("Cerámica", enDiezDias(), 100);
+        Taller taller = unTaller(100);
 
         assertThat(taller.inscribir("Ana Pérez", "30111222", 99, false)).isNotNull();
         assertThatThrownBy(() -> taller.inscribir("Luis Gómez", "30999888", 100, false))
@@ -146,9 +188,7 @@ class TallerTest {
     @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto", businessRules = { "BR-003" })
     @Test
     void rechazaLaInscripcionDuplicada() {
-        Taller taller = new Taller("Cerámica", enDiezDias(), 5);
-
-        assertThatThrownBy(() -> taller.inscribir("Ana Pérez", "30111222", 1, true))
+        assertThatThrownBy(() -> unTaller(5).inscribir("Ana Pérez", "30111222", 1, true))
                 .isInstanceOf(InscripcionException.class)
                 .hasMessage("La persona ya está inscripta en el taller.");
     }
@@ -156,9 +196,7 @@ class TallerTest {
     @UseCase(id = "UC-002", businessRules = { "BR-002", "BR-003" })
     @Test
     void conElCupoLlenoYDuplicadoPrevaleceElCupo() {
-        Taller taller = new Taller("Cerámica", enDiezDias(), 1);
-
-        assertThatThrownBy(() -> taller.inscribir("Ana Pérez", "30111222", 1, true))
+        assertThatThrownBy(() -> unTaller(1).inscribir("Ana Pérez", "30111222", 1, true))
                 .isInstanceOf(InscripcionException.class)
                 .hasMessage("El taller ya no tiene lugar.");
     }
