@@ -1,0 +1,69 @@
+Comando: /use-case-spec UC-006
+Modelo: opencode-go/deepseek-v4.1-flash
+Inicio: 2026-12-08 16:13:04
+Fin: 2026-12-08 16:15:47  código de salida: 0
+
+[skill]  -> completed
+I'll start by loading the use case spec skill and reading the project's source documents.
+
+[bash] ls docs/use_cases/ 2>/dev/null; echo "---"; ls docs/ -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases.puml -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/use-case-spec/references/use-case.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/use-case-spec/references/example.md -> completed
+I'll read the project sources and the skill references in parallel.
+
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/requirements.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/glossary.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/entity_model.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+UC-006 is "Editar un taller". Now let me read the requirements, glossary, entity model, an existing use case for style, and the ADRs.
+
+[bash] ls -R docs/adr -> completed
+[bash] for f in docs/adr/*.md; do echo "=== $f"; head -8 "$f"; done -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-005-cerrar-la-inscripcion-de-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-003-cancelar-una-inscripcion.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/use-case-spec/references/clarify-checklist.md -> completed
+Let me read the ADRs and the other use cases for consistency.
+
+[bash] cat docs/adr/ADR-011.md; echo "=========="; cat docs/adr/ADR-012.md; echo "=========="; cat docs/adr/ADR-003.md; echo "=========="; cat docs/adr/ADR-009.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-002-inscribir-un-participante.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-004-consultar-inscriptos.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/pantalla.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/use-case-spec/references/format-spec.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/.opencode/skills/use-case-spec/scripts/validate_use_case.py -> completed
+[bash] cat docs/adr/ADR-004.md; echo "======"; cat docs/adr/ADR-006.md; echo "======"; cat docs/vision.md -> completed
+[todowrite]  -> completed
+I have everything I need. UC-006 is "Editar un taller" → `UC-006-editar-un-taller.md`. No open product question requires asking: the vision, glossary, entity model, and ADR-010/003/009/006 settle the behavior. Let me write the spec.
+
+[write] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-006-editar-un-taller.md -> completed
+[bash] python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-006-editar-un-taller.md; echo "EXIT=$?" -> completed
+Now the validator, plus a baseline check on the existing files.
+
+[bash] python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py docs/use_cases/UC-*.md; echo "EXIT=$?" -> completed
+[bash] ls docs/use_cases/; echo "---"; grep -c "" docs/use_cases/UC-006-editar-un-taller.md -> completed
+[read] /home/johann/Escritorio/Facultad/Integrador POO II/docs/use_cases/UC-006-editar-un-taller.md -> completed
+[engram_mem_current_project]  -> completed
+[todowrite]  -> completed
+Wrote **`docs/use_cases/UC-006-editar-un-taller.md`** (filename from the diagram name verbatim). It is a complete user goal, not a subfunction or summary, so no hand-off to `/use-case-diagram`.
+
+Validation: `validate_use_case.py --strict` → **0 errors, 0 warnings**; the whole `docs/use_cases/` set is also clean (6 files).
+
+**Clarified:** nothing needed asking — the vision, glossary (`Edición del taller`), `entity_model.md`, and ADR-003/009/010/011/006 fix the behavior without a real open decision.
+
+**Assumed** (correct with `/use-case-spec UC-006` if wrong):
+- Step 2: the list shows **all** existing talleres, open and closed — closing does not prevent correcting a typo, and editing never changes `estado` nor reopens a closed taller (UC-005 BR-004, ADR-011).
+- Step 5 / BR-002: only the **alta rules** apply; the deadline may be moved to a past date (no rule forbids it), leaving the taller `ABIERTO` but without *inscripción abierta*.
+- BR-003: the cupo floor counts only **vigentes**, not canceladas (glossary).
+- BR-002: nombre max 100 chars, from `docs/entity_model.md`.
+- A4 (*no se encontró el taller*): grounded in ADR-006 for lookups that may return nothing.
+- Status is **Draft** — a new spec, not yet reviewed.
+
+**Open:** none missing. Implementation hand-off: ADR-004 fixes the sidebar destinations and ADR-012 added UC-005's route the same way, so a **new ADR is needed to add the UC-006 route/`activo` before `/implement`**.
+
+Next: run **`/spec-review UC-006`** before moving it to `Reviewed`.
+
+Risk: none (documentation only; validator clean).
+
+One note: I skipped the Engram save — `mem_current_project` reports your workspace is ambiguous between `integrador poo ii` and `integrador-poo-ii`, so I won't guess the namespace.
+
+Sesión: ses_da8ed1a95ffeKJ0GEaKGUXoH6x
