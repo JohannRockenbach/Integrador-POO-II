@@ -128,6 +128,42 @@ class TallerTest {
         assertThat(taller.getNombre()).isEqualTo("Cerámica");
     }
 
+    @UseCase(id = "UC-001", businessRules = { "BR-004" })
+    @Test
+    void aceptaUnNombreDeCienCaracteres() {
+        String nombre = "a".repeat(100);
+
+        Taller taller = new Taller(nombre, inicio(), limite(), 5, HOY);
+
+        assertThat(taller.getNombre()).isEqualTo(nombre);
+    }
+
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-004" })
+    @Test
+    void rechazaUnNombreDeCientoUnCaracteres() {
+        assertThatThrownBy(() -> new Taller("a".repeat(101), inicio(), limite(), 5, HOY))
+                .isInstanceOf(TallerException.class)
+                .hasMessage("El nombre admite hasta 100 caracteres.");
+    }
+
+    @UseCase(id = "UC-001", businessRules = { "BR-004" })
+    @Test
+    void noCuentaLosEspaciosDeLosExtremosParaElLargoDelNombre() {
+        String nombre = "a".repeat(100);
+
+        Taller taller = new Taller("   " + nombre + "   ", inicio(), limite(), 5, HOY);
+
+        assertThat(taller.getNombre()).isEqualTo(nombre);
+    }
+
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-004" })
+    @Test
+    void rechazaUnNombreDeCientoUnCaracteresAunConEspaciosEnLosExtremos() {
+        assertThatThrownBy(() -> new Taller("  " + "a".repeat(101) + "  ", inicio(), limite(), 5, HOY))
+                .isInstanceOf(TallerException.class)
+                .hasMessage("El nombre admite hasta 100 caracteres.");
+    }
+
     @UseCase(id = "UC-002", businessRules = { "BR-005" })
     @Test
     void laInscripcionEstaAbiertaHastaLaFechaLimiteInclusive() {

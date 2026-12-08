@@ -1,0 +1,41 @@
+Comando: /spring-boot-test UC-001. Agregá solo las pruebas de BR-004 (flujo A1): unitarias en TallerTest con los casos borde de 100 y 101 caracteres para el nombre y con espacios en los extremos; y con MockMvc, que un nombre de 101 caracteres muestra el mensaje, conserva los datos y no da de alta el taller. No repitas las pruebas que ya existen.
+Modelo: sonnet
+Inicio: 2026-12-08 17:36:46
+Fin: 2026-12-08 17:37:18  código de salida: 0
+
+Voy a leer la especificación y las pruebas existentes.
+
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II; ls docs/use_cases; cat docs/use_cases/UC-001*.md; find src/test -name '*.java'; ls docs/adr docs/**/adr 2>/dev/null
+Status es `Approved`, seguimos. Leo las pruebas existentes.
+
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src; cat test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java; cat test/java/edu/unam/talleres/TallerTest.java; grep -n "nombre\|100" main/java/edu/unam/talleres/modelo/Taller.java | head -40
+Ninguna prueba cubre BR-004 todavía. Agrego las unitarias y la de MockMvc.
+
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/TallerTest.java
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/src/test/java/edu/unam/talleres/UC001DarDeAltaUnTallerTest.java
+[Bash] cd /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II && ./mvnw -q test -Dtest='TallerTest,UC001DarDeAltaUnTallerTest' 2>&1 | tail -25
+[Bash] ./mvnw -q test -Dtest='TallerTest,UC001DarDeAltaUnTallerTest' 2>&1 | tail -25
+Escribí las pruebas de BR-004, pero no pude ejecutarlas: el entorno me pidió aprobación para correr `./mvnw` y no la tengo en esta sesión.
+
+**Qué agregué** (la spec está `Approved`, y no existía ninguna prueba de BR-004):
+
+- **`TallerTest`**, 4 pruebas unitarias:
+  - Un nombre de 100 caracteres se acepta.
+  - Un nombre de 101 caracteres lanza `TallerException` con "El nombre admite hasta 100 caracteres."
+  - Un nombre de 100 caracteres con espacios en los extremos se acepta y se guarda sin ellos.
+  - Un nombre de 101 caracteres con espacios en los extremos se rechaza.
+- **`UC001DarDeAltaUnTallerTest`**, 1 prueba con MockMvc: un nombre de 101 caracteres vuelve a `alta/formulario` con el mensaje en `alert-danger`, conserva los cuatro campos y no da de alta ningún taller (`talleres()` queda vacío).
+
+Todas llevan `@UseCase` con `BR-004`. Las de rechazo llevan además el escenario `A1: Datos faltantes o inválidos`. No toqué `**Status:**` ni repetí pruebas existentes. Por lo que leí de `Taller.java:53-56`, deberían pasar, pero eso es lectura, no ejecución.
+
+Para comprobarlo, corré esto:
+
+```
+./mvnw test -Dtest='TallerTest,UC001DarDeAltaUnTallerTest'
+```
+
+Si me das el permiso, lo corro yo y te confirmo el resultado.
+
+Siguiente: /coverage-check UC-001
+
+Sesión: e7864442-03f3-4c7d-a3db-f5432ba56b99

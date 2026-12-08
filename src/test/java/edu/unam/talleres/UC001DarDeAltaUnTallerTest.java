@@ -298,6 +298,17 @@ class UC001DarDeAltaUnTallerTest {
     }
 
     @Test
+    @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos", businessRules = { "BR-004" })
+    void conNombreDeCientoUnCaracteresMuestraMensajeYConservaLosDatos() throws Exception {
+        String nombre = "a".repeat(101);
+
+        MvcResult resultado = alta(nombre, INICIO_TEXTO, LIMITE_TEXTO, "5");
+
+        afirmarQueVuelveAlFormularioConError(resultado, "El nombre admite hasta 100 caracteres.");
+        afirmarQueConservaLosDatos(cuerpo(resultado), nombre, INICIO_TEXTO, LIMITE_TEXTO, "5");
+    }
+
+    @Test
     @UseCase(id = "UC-001", scenario = "A2: El bedel abandona el alta")
     void abandonarDescartaLosDatosYNoDaDeAltaNada() throws Exception {
         // El bedel abre el formulario, no confirma y vuelve a abrirlo.
