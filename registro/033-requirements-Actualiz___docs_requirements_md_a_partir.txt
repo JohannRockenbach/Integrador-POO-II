@@ -1,0 +1,20 @@
+Comando: /requirements Actualizá docs/requirements.md a partir de docs/vision.md y del glosario. Agregá FR-005 Cerrar la inscripción de un taller (Como bedel, quiero cerrar la inscripción de un taller antes de su fecha límite para que no reciba más inscripciones). Actualizá FR-001 para que mencione la fecha de inicio y la fecha límite de inscripción, y FR-002 para que diga taller con la inscripción abierta. No cambies FR-003 ni FR-004 ni los requisitos no funcionales ni las restricciones.
+Modelo: sonnet
+Inicio: 2026-12-08 11:19:40
+Fin: 2026-12-08 11:20:00  código de salida: 0
+
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/requirements.md
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/glossary.md
+[Read] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/vision.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/requirements.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/requirements.md
+[Edit] /home/lisandrovenini/Desktop/Programacion/Unam/POO2-INTEGRADOR/Integrador-POO-II/docs/requirements.md
+Listo, actualicé `docs/requirements.md`:
+
+- **FR-001**: ahora pide nombre, fecha de inicio, fecha límite de inscripción y cupo.
+- **FR-002**: ahora dice "en un taller con la inscripción abierta y con lugar".
+- **FR-005** (nuevo): "Cerrar la inscripción de un taller", con la historia que pediste. Le puse prioridad Medium y estado Open. La prioridad la elegí yo, así que cambiala si preferís otra.
+
+FR-003, FR-004, los requisitos no funcionales y las restricciones quedaron igual. Revisé las historias contra el glosario y no usan ningún término de la columna *Avoid*. El glosario ya tenía los términos de cierre y fecha límite, así que no lo toqué.
+
+Sesión: 6a4ca8fe-4ec0-48a8-bb02-4b1294ccc378
