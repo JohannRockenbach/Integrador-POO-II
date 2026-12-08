@@ -1,0 +1,21 @@
+Comando: /entity-model ActualizÃ¡ solo las filas nombre y documento de INSCRIPCION en docs/entity_model.md segÃºn UC-002 BR-007 y BR-008 y docs/adr/ADR-015.md: el documento admite solo dÃ­gitos, entre 7 y 9; el nombre solo letras, espacios, apÃ³strofos y guiones, y se guarda normalizado. No cambies el esquema, las demÃ¡s filas ni otros archivos.
+Modelo: sonnet
+Inicio: 2026-12-08 19:09:24
+Fin: 2026-12-08 19:10:12  cÃ³digo de salida: 0
+
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\entity_model.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-015.md
+[Grep] BR-00[678]
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\entity_model.md
+[Bash] git diff --stat && git status --short
+Actualicé las filas `nombre` y `documento` de `INSCRIPCION` en `docs/entity_model.md`:
+
+- **`documento`:** admite solo dígitos, entre 7 y 9, sin contar los espacios de los extremos (UC-002 BR-007, ADR-015).
+- **`nombre`:** admite solo letras (incluidas las acentuadas y la ñ), espacios, apóstrofos rectos o tipográficos y guiones, con al menos una letra. Se guarda normalizado: sin espacios en los extremos, con un solo espacio entre palabras y con mayúscula inicial en cada palabra y después de cada guion o apóstrofo (UC-002 BR-008, ADR-015).
+
+Las reglas de formato quedaron en la columna Description porque el skill solo permite valores fijos en Validation Rules, que sigue como `Not Null`. Los tipos y los largos (100 y 9) no cambiaron, y `git diff` muestra solo esas dos líneas modificadas.
+
+No hice el commit. Si querés, lo hago a tu nombre.
+
+SesiÃ³n: 656089d3-15dd-4506-918c-66fac6ca524d
