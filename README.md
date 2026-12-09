@@ -82,9 +82,6 @@ Las plantillas JTE están en `src/main/jte/<caso>/` y las migraciones Flyway (V0
 
 ## Decisiones de diseño
 
-Los patrones de diseño, los principios SOLID y GRASP y los diagramas de clases están en
-[`DISENO.md`](DISENO.md).
-
 Cada decisión está en `docs/adr/`:
 
 | ADR | Decisión |
