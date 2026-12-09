@@ -1,0 +1,54 @@
+Comando: /playwright-test UC-002 AgregÃ¡ solo la prueba de navegador que falta para el flujo alternativo A4 (el taller cambiÃ³ durante la confirmaciÃ³n): verificÃ¡ el mensaje y que no quedÃ³ ninguna inscripciÃ³n. No modifiques las pruebas existentes ni el cÃ³digo de la aplicaciÃ³n.
+Modelo: sonnet
+Inicio: 2026-12-08 21:45:25
+Fin: 2026-12-08 21:48:12  cÃ³digo de salida: 0
+
+[Glob] docs/use_cases/UC-002*.md
+[Glob] src/test/java/**/*.java
+[Glob] src/main/**/*.{java,jte,properties}
+[Glob] docs/**/adr/*.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-002-inscribir-un-participante.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002FechaLimiteIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\InscripcionService.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\InscripcionTransaccional.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\controlador\InscripcionController.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\jte\inscribir\formulario.jte
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Grep] ConflictoConcurrencia|OptimisticLock|MockitoSpyBean|SpyBean|MockitoBean|cambió
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002InscribirUnParticipanteTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC006EditarUnTallerIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\repositorio\TallerRepository.java
+[Grep] Playwright|navegador|A4|concurren|Spy|bloqueo
+[Write] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002TallerCambiadoIT.java
+[Bash] ./mvnw -q verify 2>&1 | tail -n 60; echo "exit=${PIPESTATUS[0]}"; for f in target/failsafe-reports/*.txt target/surefire-reports/*.txt; do grep -h "Tests run" "$f"; done; git status --short
+[Bash] ./mvnw verify > target/verify.log 2>&1; echo "exit=$?"; grep -E "Tests run:|BUILD|ERROR|UC002TallerCambiadoIT" target/verify.log | tail -n 60; git status --short
+[Bash] ./mvnw verify
+[Grep] Tests run:|BUILD|\[ERROR\]|UC002TallerCambiadoIT
+Agregué la prueba de navegador de A4 en `src/test/java/edu/unam/talleres/UC002TallerCambiadoIT.java`, y `./mvnw verify` pasa completo: 139 pruebas `*Test` y 39 `*IT`, sin fallos.
+
+La prueba hace lo siguiente:
+1. El bedel elige el taller, carga nombre y documento y confirma.
+2. Mientras la inscripción se está decidiendo, otra transacción edita el taller (baja el cupo de 5 a 4).
+3. Verifica que se ve "El taller cambió y la inscripción no quedó hecha." y que no quedó ninguna inscripción.
+4. Comprueba que el cupo quedó en 4, o sea que el otro cambio ocurrió de verdad.
+
+El conflicto de versión es real, no una excepción simulada, como pide ADR-009. Uso un espía sobre `InscripcionRepository` solo para meter el otro cambio en el momento justo.
+
+La puse en una clase aparte, como `UC002FechaLimiteIT`, porque el espía en `UC002InscribirUnParticipanteIT` habría cambiado la configuración de las pruebas existentes. No toqué esas pruebas ni el código de la aplicación, y no hice commit.
+
+Un detalle que vi y no modifiqué: `ConcurrenciaInscripcionTest` etiqueta este escenario como "A4: Otro movimiento cambió el taller", pero la especificación lo llama "A4: El taller cambió durante la confirmación". La auditoría de cobertura podría marcarlo.
+
+Siguiente: /coverage-check UC-002
+
+Sobre los avisos del hook de diseño: no corregí ni silencié ninguno, y dejo los dos como están.
+
+| Archivo | Aviso | Por qué queda |
+|---|---|---|
+| `code.html` | `flat-type-hierarchy`: títulos y texto tienen tamaños muy parecidos | No lo toqué en esta tarea, que era solo agregar la prueba de A4. |
+| `diseño front/code.html` | `flat-type-hierarchy` | Mismo motivo. |
+
+El hook no puede atribuirlos a esta sesión y no abrí esos archivos, así que no sé si son un problema real o una elección de diseño. Si querés, los reviso como tarea aparte.
+
+SesiÃ³n: a6b81732-2e28-4e55-a32d-7309f543459f
