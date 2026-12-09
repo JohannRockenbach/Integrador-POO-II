@@ -3,6 +3,7 @@ package edu.unam.talleres.servicio;
 import java.util.List;
 import java.util.Optional;
 
+import edu.unam.talleres.dto.ConsultaResultado;
 import edu.unam.talleres.dto.InscriptoOpcion;
 import edu.unam.talleres.dto.TallerOpcion;
 import edu.unam.talleres.modelo.EstadoInscripcion;
@@ -39,8 +40,5 @@ public class ConsultaService {
                         .map(inscripcion -> new InscriptoOpcion(inscripcion.getNombre(),
                                 inscripcion.getDocumento()))
                         .toList()));
-    }
-
-    public record ConsultaResultado(String tallerNombre, List<InscriptoOpcion> inscriptos) {
     }
 }

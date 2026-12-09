@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import edu.unam.talleres.dto.ConsultaFormulario;
+import edu.unam.talleres.dto.ConsultaResultado;
 import edu.unam.talleres.servicio.ConsultaService;
-import edu.unam.talleres.servicio.ConsultaService.ConsultaResultado;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
