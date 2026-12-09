@@ -197,6 +197,27 @@ class UC005CerrarLaInscripcionDeUnTallerIT {
     }
 
     @Test
+    @UseCase(id = "UC-005", scenario = "A4: El bedel abandona el cierre")
+    void siElBedelAbandonaElCierreSeDescartaLaEleccionYElTallerSigueAbierto() {
+        Taller taller = tallerAbierto("Cerámica");
+
+        pagina.navigate(url("/talleres/cierre"));
+        pagina.getByLabel("Taller").selectOption("Cerámica");
+
+        // A4: el bedel se va por el menú sin confirmar.
+        enlaceDelMenu(pagina, "Inicio").click();
+        assertThat(pagina).hasURL(url("/"));
+
+        // Al volver, la elección quedó descartada y el taller se sigue ofreciendo.
+        enlaceDelMenu(pagina, "Cerrar la inscripción de un taller").click();
+
+        assertThat(pagina.getByLabel("Taller")).hasValue("");
+        assertThat(pagina.getByLabel("Taller")).containsText("Cerámica");
+        assertThat(pagina.getByText(CERRADO_OK)).not().isVisible();
+        assertThat(estado(taller)).isEqualTo("ABIERTO");
+    }
+
+    @Test
     @UseCase(id = "UC-005")
     void laBarraLateralLlevaAlCierreDesdeCualquierPantalla() {
         for (String ruta : new String[] { "/", "/talleres/nuevo", "/inscripciones/nueva",
