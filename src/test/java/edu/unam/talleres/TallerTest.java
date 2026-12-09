@@ -295,6 +295,22 @@ class TallerTest {
                 .hasMessage("La inscripción al taller ya cerró.");
     }
 
+    @UseCase(id = "UC-006", scenario = "A2: El cupo queda por debajo de las inscripciones vigentes",
+            businessRules = { "BR-003" })
+    @Test
+    void editarRechazaElCupoMenorQueLasVigentesYAceptaElIgual() {
+        Taller taller = unTaller(5);
+
+        assertThatThrownBy(() -> taller.editar("Cerámica", inicio(), limite(), 2, 3))
+                .isInstanceOf(TallerException.class)
+                .hasMessage("El cupo no puede ser menor que la cantidad de inscripciones vigentes.");
+        assertThat(taller.getCupo()).isEqualTo(5);
+
+        taller.editar("Cerámica", inicio(), limite(), 3, 3);
+
+        assertThat(taller.getCupo()).isEqualTo(3);
+    }
+
     // Dado de alta diez días antes para que la fecha límite pueda ser hoy o estar vencida.
     private static Taller tallerConFechaLimiteEn(int dias) {
         return new Taller("Cerámica", inicio(), HOY.plusDays(dias), 5, HOY.minusDays(10));

@@ -57,13 +57,8 @@ public class EdicionTransaccional {
         if (taller.getVersion() != version) {
             throw new ConflictoConcurrenciaException("El taller cambió y la edición no quedó hecha.");
         }
-        // UC-006 BR-003: el cupo no puede quedar por debajo de la cantidad de inscripciones
-        // vigentes del taller; las canceladas no cuentan.
         long vigentes = inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE);
-        if (cupo < vigentes) {
-            throw new TallerException("El cupo no puede ser menor que la cantidad de inscripciones vigentes.");
-        }
-        taller.editar(nombre, fecha, fechaLimiteInscripcion, cupo);
+        taller.editar(nombre, fecha, fechaLimiteInscripcion, cupo, vigentes);
     }
 
     private String estado(Taller taller) {

@@ -353,7 +353,7 @@ class UC006EditarUnTallerTest {
 
         // Otro movimiento cambia el taller después de que el bedel abrió el formulario.
         Taller otro = recargar(taller);
-        otro.editar("Cerámica ya corregida", HOY.plusDays(12), HOY.plusDays(6), 4);
+        otro.editar("Cerámica ya corregida", HOY.plusDays(12), HOY.plusDays(6), 4, 0);
         tallerRepository.save(otro);
         long versionVigente = versionDe(taller);
         assertThat(versionVigente).isNotEqualTo(versionDelFormulario);

@@ -1,0 +1,50 @@
+Comando: /implement UC-006 ReconciliÃ¡ con ADR-002 solo la regla BR-003: la decisiÃ³n de que el cupo no quede por debajo de las inscripciones vigentes tiene que tomarla la entidad Taller. El servicio obtiene la cantidad de vigentes y se la pasa a Taller.editar como parÃ¡metro, igual que en Taller.inscribir. ConservÃ¡ el mismo mensaje, que se controle antes que las demÃ¡s validaciones de la ediciÃ³n y que el comportamiento no cambie. AjustÃ¡ las llamadas a editar en las pruebas existentes y agregÃ¡ en TallerTest la unitaria de esa regla (cupo menor que las vigentes y cupo igual). No cambies nada mÃ¡s.
+Modelo: sonnet
+Inicio: 2026-12-08 21:59:48
+Fin: 2026-12-08 22:02:22  cÃ³digo de salida: 0
+
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && git status --short && ls docs docs/use_cases docs/adr src/main/java/edu/unam/talleres/* src/test/java/edu/unam/talleres src/test/java/edu/unam/talleres/*
+[Grep] \beditar\(|BR-003
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\EdicionTransaccional.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\use_cases\UC-006-editar-un-taller.md
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\docs\adr\ADR-002.md
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II" && cat docs/glossary.md; grep -nE "FR-0|NFR-|C-0" docs/requirements.md; head -30 docs/adr/ADR-0*.md | grep -E "==>|^# |Estado|Status"
+[Bash] cd "C:/Users/biter/OneDrive/Desktop/1. UNAM/3ER AÑO/2DO CUATRIMESTRE/POO 2/IntegradorPOO2/Integrador-POO-II/src/test/java/edu/unam/talleres" && for f in UC002TallerCambiadoIT UC005TallerCambiadoIT UC006EditarUnTallerIT UC006EditarUnTallerTest; do echo "== $f"; grep -nE -B8 -A3 "\.editar\(" $f.java; done
+[Grep] \.editar\(|VIGENTE|Inscripcion\(|inscribir|Taller otro|otro =|otro\.
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC006EditarUnTallerIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC006EditarUnTallerTest.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC005TallerCambiadoIT.java
+[Read] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002TallerCambiadoIT.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\modelo\Taller.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\main\java\edu\unam\talleres\servicio\EdicionTransaccional.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC002TallerCambiadoIT.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC005TallerCambiadoIT.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC006EditarUnTallerIT.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\UC006EditarUnTallerTest.java
+[Edit] C:\Users\biter\OneDrive\Desktop\1. UNAM\3ER AÑO\2DO CUATRIMESTRE\POO 2\IntegradorPOO2\Integrador-POO-II\src\test\java\edu\unam\talleres\TallerTest.java
+Ahora compilo y corro `verify` completo para confirmar que el comportamiento no cambió.
+
+[Bash] ./mvnw -q verify > /tmp/verify-uc006.log 2>&1; echo "exit=$?"; grep -E "Tests run:|FAIL|ERROR|BUILD" /tmp/verify-uc006.log | tail -30; git status --short; git diff --stat
+[Bash] ./mvnw verify
+[Grep] Tests run: \d+, F.*$|BUILD|\[ERROR\]|TallerTest
+[Bash] git status --short
+Reconcilié BR-003 de UC-006 con ADR-002: ahora **la decisión la toma `Taller.editar`**. `./mvnw verify` terminó con BUILD SUCCESS: 140 pruebas con surefire y 41 de navegador, sin fallas.
+
+- **Entidad:** `Taller.editar` recibe `long vigentes` como último parámetro. Controla `cupo < vigentes` antes que las demás validaciones, con el mismo mensaje y la marca `// UC-006 BR-003`.
+- **Servicio:** `EdicionTransaccional.editar` solo cuenta las vigentes y se las pasa a la entidad.
+- **Pruebas existentes:** ajusté las cuatro llamadas a `editar`. Todas pasan `0`, porque esos talleres no tienen inscripciones.
+- **Prueba nueva:** `editarRechazaElCupoMenorQueLasVigentesYAceptaElIgual`, en `TallerTest`. Con 3 vigentes, rechaza cupo 2 sin cambiar el taller y acepta cupo 3.
+
+El comentario de cabecera de `TallerTest` enumera UC-001, 002, 005 y 007, y ahora le falta UC-006. No lo toqué porque pediste no cambiar nada más.
+
+No hice commit ni cambié el `**Status:**` del caso.
+
+Siguiente: `/spring-boot-test UC-006`
+
+El hook de diseño marcó dos hallazgos `flat-type-hierarchy` (jerarquía tipográfica plana), en `code.html` y en `diseño front/code.html`. **No corregí ni suprimí nada: los dos quedan como están.**
+
+No toqué esos archivos en esta tarea, que solo cambió código Java. El hook tampoco puede atribuirles el origen, y pediste no cambiar nada más. Si querés revisarlos, conviene hacerlo en una tarea aparte.
+
+SesiÃ³n: 459d16df-57a6-45d4-9277-50041bae8e1f

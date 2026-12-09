@@ -90,7 +90,7 @@ class UC002TallerCambiadoIT {
         // La inscripción cuenta las vigentes después de leer el taller y antes de confirmar.
         doAnswer(invocacion -> {
             otroMovimiento.executeWithoutResult(estado -> tallerRepository.findById(taller.getId()).orElseThrow()
-                    .editar("Cerámica", RelojFijo.HOY.plusDays(10), RelojFijo.HOY.plusDays(5), 4));
+                    .editar("Cerámica", RelojFijo.HOY.plusDays(10), RelojFijo.HOY.plusDays(5), 4, 0));
             return 0L;
         }).when(inscripcionRepository).countByTallerAndEstado(any(), any());
 

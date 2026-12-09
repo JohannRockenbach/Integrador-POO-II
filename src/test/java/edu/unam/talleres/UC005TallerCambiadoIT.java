@@ -97,7 +97,7 @@ class UC005TallerCambiadoIT {
         doAnswer(invocacion -> {
             Object leido = lecturaReal.answer(invocacion);
             otroMovimiento.executeWithoutResult(estado -> tallerRepository.getReferenceById(taller.getId())
-                    .editar("Cerámica", RelojFijo.HOY.plusDays(10), RelojFijo.HOY.plusDays(5), 4));
+                    .editar("Cerámica", RelojFijo.HOY.plusDays(10), RelojFijo.HOY.plusDays(5), 4, 0));
             return leido;
         }).when(tallerRepository).findById(taller.getId());
 

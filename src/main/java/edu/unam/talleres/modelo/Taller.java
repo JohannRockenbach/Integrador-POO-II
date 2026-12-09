@@ -93,7 +93,13 @@ public class Taller {
     // UC-006 BR-004: la edición no toca las inscripciones del taller.
     // UC-006 BR-005: la fecha límite puede quedar en el pasado si sigue siendo posterior a la
     // fecha de alta; el estado del taller no cambia.
-    public void editar(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo) {
+    public void editar(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,
+            long vigentes) {
+        // UC-006 BR-003: el cupo no puede quedar por debajo de la cantidad de inscripciones
+        // vigentes del taller; las canceladas no cuentan.
+        if (cupo < vigentes) {
+            throw new TallerException("El cupo no puede ser menor que la cantidad de inscripciones vigentes.");
+        }
         if (nombre == null || nombre.isBlank()) {
             throw new TallerException("El nombre es obligatorio.");
         }
